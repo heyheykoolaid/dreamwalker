@@ -14,7 +14,7 @@ mk('spirit',64,128,(x,w,h)=>{x.clearRect(0,0,w,h);const g=x.createLinearGradient
   x.globalCompositeOperation='destination-out';x.fillStyle='#000';x.beginPath();x.moveTo(24,11);x.lineTo(30,14);x.lineTo(25,16);x.fill();x.beginPath();x.moveTo(40,11);x.lineTo(34,14);x.lineTo(39,16);x.fill();x.beginPath();x.ellipse(32,24,3,7,0,0,7);x.fill();
   x.globalCompositeOperation='source-over';x.fillStyle='rgba(255,70,40,1)';x.fillRect(26,13,2,1);x.fillRect(36,13,2,1);},{clamp:1});
 setZ('library');
-const CPOS=[],SX0=DX+.2,LA0=DZ-4.9,LA1=DZ-3.7,LB1=DZ-2.5,MZL=CF-12,LF=CF-18,LX0=DX+9,LX1=DX+51,HOLE=[SX0,LA0,SX0+4.4,LA1],DKP={tint:[.5,.44,.42]};
+var MCP=[0,0,0];const CPOS=[],SX0=DX+.2,LA0=DZ-4.9,LA1=DZ-3.7,LB1=DZ-2.5,MZL=CF-12,LF=CF-18,LX0=DX+9,LX1=DX+51,HOLE=[SX0,LA0,SX0+4.4,LA1],DKP={tint:[.5,.44,.42]};
 const WCOL=[[.75,.2,.16],[.18,.36,.8],[.8,.62,.18],[.2,.6,.34]];
 [CF-2.4,CF-4.8,CF-7.2,CF-9.6].forEach((y,i)=>light(i%2?SX0-.4:SX0+4,y+1.9,DZ-3.7,[.1,.1,.14],4.5));light(SX0+6.5,MZL+2,DZ-4.3,[.1,.1,.15],5);
 [12,20,28,36].forEach((dx,i)=>{light(LX0+dx,LF+6,DZ-6.2,WCOL[i%4].map(v=>v*.8+.1),13);light(LX0+dx,LF+6,DZ+6.2,WCOL[(i+2)%4].map(v=>v*.8+.1),13);});
@@ -45,6 +45,10 @@ box(SX0,MZL-.3,LA1-.05,SX0+3.6,CF-.3,LA1+.05,'woodpanel',DKP);box(SX0-1,MZL-.6,L
  [Z0+.4,DZ-2.2,DZ+2.2,Z1-.4].forEach(z=>box(LX0+6.6,LF,z-.25,LX0+7,MZL-.4,z+.25,'wooddark',{tint:[.8,.8,.8]}));
  box(LX0,MZL,DZ-3,LX0+.5,MZL+3.4,Z1,'bookwall',BK);box(LX0,MZL,Z0,LX0+.5,MZL+3.4,DZ-5.3,'bookwall',BK);box(LX0,MZL,Z1-.5,LX0+6.5,MZL+3.4,Z1,'bookwall',BK);box(LX0+2,MZL,Z0,LX0+6.5,MZL+3.4,Z0+.5,'bookwall',BK);
  box(LX0+2.6,MZL,DZ+3.2,LX0+4.4,MZL+.76,DZ+4.4,'wooddark');box(LX0+3.2,MZL+.76,DZ+3.6,LX0+3.7,MZL+.8,DZ+4,'white',{nc:1,tint:[.6,.58,.5]});
+ // a candle left burning beside the open journal; something puts it out as you come near
+ {const cx=LX0+4.05,cz=DZ+3.45,ty=MZL+.76;MCP=[cx,ty,cz];box(cx-.07,ty,cz-.07,cx+.07,ty+.04,cz+.07,'brass',{nc:1});box(cx-.03,ty+.04,cz-.03,cx+.03,ty+.3,cz+.03,'white',{nc:1,tint:[.8,.76,.64]});box(cx-.004,ty+.3,cz-.004,cx+.004,ty+.33,cz+.004,'white',{nc:1,tint:[.1,.1,.1]});
+  DYN='mcf';box(cx-.022,ty+.31,cz-.022,cx+.022,ty+.4,cz+.022,'white',{nc:1,e:1.9,tint:[1,.8,.4]});face(2,1,cz,cx-.35,cx+.35,ty+.05,ty+.75,'dot',{fit:true,layer:'add',e:.5,tint:[1,.7,.35],cell:99});face(0,1,cx,cz-.35,cz+.35,ty+.05,ty+.75,'dot',{fit:true,layer:'add',e:.5,tint:[1,.7,.35],cell:99});
+  DYN='msmk';face(2,1,cz,cx-.12,cx+.12,ty+.32,ty+.95,'dot',{fit:true,layer:'add',e:.22,tint:[.7,.72,.78],cell:99});face(0,1,cx,cz-.12,cz+.12,ty+.32,ty+.95,'dot',{fit:true,layer:'add',e:.22,tint:[.7,.72,.78],cell:99});DYN='';}
  for(let i=0;i<30;i++){const x=LX0+7+.32*i,top=MZL-.2*(i+1);box(x,LF,DZ-2,x+.32,top,DZ+2,{s:'wooddark',t:'wood'},{tint:[.6,.55,.5]});face(1,1,top,x,x+.32,DZ-.8,DZ+.8,'carpet',{fit:true,layer:'d',tint:[.7,.6,.6]});
    if(i%3===0){const xb=Math.min(x+.96,LX0+16.6);box(x,LF,DZ-2.16,xb,top+.95,DZ-2,'wooddark');box(x,LF,DZ+2,xb,top+.95,DZ+2.16,'wooddark');}}
  [DZ-2.08,DZ+2.08].forEach(z=>{box(LX0+16.6,LF,z-.2,LX0+17,LF+1.3,z+.2,'wooddark');box(LX0+16.7,LF+1.3,z-.1,LX0+16.9,LF+1.55,z+.1,'white',{nc:1,tint:[.5,.48,.4]});});

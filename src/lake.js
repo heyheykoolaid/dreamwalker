@@ -166,6 +166,8 @@ box(3.25,-7,-1.25,8.75,-6.4,.85,'concrete');box(3.25,-6.4,-1.25,8.75,-4.2,-1,'co
 box(-3.4,-6.4,-4.75,1.6,-5.6,-4,'metal');
 for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;box(x,y,-4.75,x+1.5,y+.74,-4.25,'crt',{nc:1,tint:[.5,.5,.48]});face(2,1,-4.245,x+.12,x+1.38,y+.08,y+.66,'cam'+i,{layer:'d',fit:[0,1,1,0],e:1.1,cell:9});}
 cols.push([-3.4,-6.4+YO,-4.75,1.6,-4+YO,-4.25]);
+// the screens stay dark until something comes up the road
+DYN='camoff';for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;face(2,1,-4.24,x+.1,x+1.4,y+.06,y+.68,'white',{layer:'d',e:.3,tint:[.03,.035,.04],cell:9});}DYN='';
 box(-1.2,-6.4,-3.4,-.7,-5.95,-2.9,'metal',{tint:[.5,.5,.5]});box(-1.2,-5.95,-2.98,-.7,-5.4,-2.9,'metal',{nc:1,tint:[.5,.5,.5]});
 // the couch, the television, the console
 box(-4.3,-6.4,0,-3.3,-6.02,2.4,'couch');box(-3.52,-6.02,0,-3.3,-5.5,2.4,'couch',{nc:1,tint:[.9,.9,.9]});box(-4.3,-6.02,0,-3.5,-5.78,.18,'couch',{nc:1});box(-4.3,-6.02,2.22,-3.5,-5.78,2.4,'couch',{nc:1});
