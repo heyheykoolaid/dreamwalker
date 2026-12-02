@@ -7,6 +7,10 @@ const KEYS=[['forest',WX,PY-.2*70-.2+.9,WZ,3],['forest',JSX+10.6,JHP+5.2+1,JSZ-1
 KEYS.forEach((k,i)=>{useWorld(k[0]);DYN='key'+i;const x=k[1],y=k[2],z=k[3],G={nc:1,e:1.6,tint:[1,.82,.36]};ringWall(x,z,.09,y+.1,.09,y+.14,8,'white',{e:1.6,tint:[1,.82,.36],us:1});box(x-.1,y+.1,z-.02,x-.06,y+.14,z+.02,'white',G);box(x+.06,y+.1,z-.02,x+.1,y+.14,z+.02,'white',G);
   box(x-.015,y-.22,z-.015,x+.015,y+.1,z+.015,'white',G);box(x+.015,y-.22,z-.012,x+.08,y-.19,z+.012,'white',G);box(x+.015,y-.15,z-.012,x+.06,y-.12,z+.012,'white',G);
   face(2,1,z,x-.45,x+.45,y-.5,y+.4,'dot',{fit:true,layer:'add',e:.5,tint:[1,.8,.4],nofog:1,cell:99});face(0,1,x,z-.45,z+.45,y-.5,y+.4,'dot',{fit:true,layer:'add',e:.5,tint:[1,.8,.4],nofog:1,cell:99});DYN='';});
+// the same keys again, pale: what you find when you replay a dream whose key you already hold
+KEYS.forEach((k,i)=>{useWorld(k[0]);DYN='gkey'+i;const x=k[1],y=k[2],z=k[3],G={nc:1,e:1.1,tint:[.55,.68,.9]};ringWall(x,z,.09,y+.1,.09,y+.14,8,'white',{e:1.1,tint:[.55,.68,.9],us:1});box(x-.1,y+.1,z-.02,x-.06,y+.14,z+.02,'white',G);box(x+.06,y+.1,z-.02,x+.1,y+.14,z+.02,'white',G);
+  box(x-.015,y-.22,z-.015,x+.015,y+.1,z+.015,'white',G);box(x+.015,y-.22,z-.012,x+.08,y-.19,z+.012,'white',G);box(x+.015,y-.15,z-.012,x+.06,y-.12,z+.012,'white',G);
+  face(2,1,z,x-.45,x+.45,y-.5,y+.4,'dot',{fit:true,layer:'add',e:.3,tint:[.5,.65,1],nofog:1,cell:99});face(0,1,x,z-.45,z+.45,y-.5,y+.4,'dot',{fit:true,layer:'add',e:.3,tint:[.5,.65,1],nofog:1,cell:99});DYN='';});
 useWorld('vault');setZ('vault');
 {face(1,1,0,-90,90,-90,90,'concrete',{tint:[.5,.5,.6],cell:6});cols.push([-100,-1,-100,100,0,100]);light(0,6,0,[1.5,1.4,1.2],11);
  box(-.45,0,-.45,.45,.12,.45,'marble',{tint:[.8,.8,.8]});box(-.3,.12,-.3,.3,1.05,.3,'marble',{tint:[.8,.8,.8]});box(-.4,1.05,-.4,.4,1.15,.4,'marble',{nc:1,tint:[.9,.9,.9]});
