@@ -8,12 +8,12 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform sampler2D uT;uniform vec3 uFogC;uniform float uMode;uniform float uBright;uniform float uMono;uniform vec2 uRes;uniform vec4 uDL[5];uniform vec3 uDC[5];uniform float uAge;
+uniform sampler2D uT;uniform vec3 uFogC;uniform float uMode;uniform float uBright;uniform float uMono;uniform vec2 uRes;uniform vec4 uDL[5];uniform vec3 uDC[5];uniform float uAge;uniform float uAff;
 varying vec3 vC;varying vec3 vA;varying vec2 vUV;varying float vF;varying float vK;varying vec3 vW;
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
 void main(){if(uMode>2.5){gl_FragColor=vec4(texture2D(uT,gl_FragCoord.xy/uRes).rgb,1.);return;}
 if(vK<0.)discard;
-vec2 uv=mix(vUV,vA.xy/vA.z,.51);vec4 t=texture2D(uT,uv);vec3 c;float a=1.;
+vec2 uv=mix(vUV,vA.xy/vA.z,uAff);vec4 t=texture2D(uT,uv);vec3 c;float a=1.;
 if(uMode<.5){if(t.a<.5)discard;float L=0.;vec3 LC=vec3(0.);for(int i=0;i<5;i++){float q=max(0.,1.-distance(vW,uDL[i].xyz)/5.5);L+=uDL[i].w*q*q;LC+=uDC[i]*uDL[i].w*q*q;}vec3 lit=t.rgb*(vC*uBright+LC);if(uAge>0.){vec3 g=floor(vW*3.+.01);float hs=fract(sin(dot(g,vec3(12.9898,78.233,37.719)))*43758.5453);float l=dot(lit,vec3(.3,.6,.1));lit=mix(lit,vec3(l)*vec3(.86,.78,.66),uAge*.6)*(1.-uAge*.22)*(1.-uAge*.4*step(1.-uAge*.55,hs));}c=mix(lit,uFogC,vF*(1.-min(.85,L)));}
 else if(uMode<1.5){c=mix(t.rgb*vC*min(1.,uBright),uFogC,vF*.6);a=t.a;}
 else{c=t.rgb*t.a*vC*(1.-vF)*min(1.,uBright);}
@@ -24,7 +24,7 @@ function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.co
 const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);
 if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
 gl.useProgram(prog);
-const U={};['uVP','uRes','uFog','uT','uFogC','uMode','uBright','uOff','uClip','uMono','uSnap','uDL','uDC','uAge','uYaw'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+const U={};['uVP','uRes','uFog','uT','uFogC','uMode','uBright','uOff','uClip','uMono','uSnap','uDL','uDC','uAge','uYaw','uAff'].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
 const A={p:gl.getAttribLocation(prog,'aP'),uv:gl.getAttribLocation(prog,'aUV'),c:gl.getAttribLocation(prog,'aC')};
 const bind=()=>{gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,36,0);gl.vertexAttribPointer(A.uv,2,gl.FLOAT,false,36,12);gl.vertexAttribPointer(A.c,4,gl.FLOAT,false,36,20);};
 gl.enableVertexAttribArray(A.p);gl.enableVertexAttribArray(A.uv);gl.enableVertexAttribArray(A.c);
@@ -43,7 +43,7 @@ const LP={open:false,d:0},LPS=[LX1-.245,LF,DZ],portBuf2=gl.createBuffer(),LDST={
 function lpMap(x,y,z){const D=LDST[LP.d],dl=D[4]+Math.PI/2,c=Math.cos(dl),s=Math.sin(dl),rx=x-LPS[0],rz=z-LPS[2];return[D[1]+rx*c+rz*s,D[2]+y-LPS[1],D[3]-rx*s+rz*c,dl];}
 function lpOpen(d){LP.open=true;LP.d=d;HIDE.ldoorM=true;HIDE.ldoorO=false;const D=LDST[d],sv=[P.world,P.x,P.y,P.z];P.world=D[0];P.x=D[1];P.y=D[2];P.z=D[3];LP.fog=FOG[zoneOf()]||FOG.out;P.world=sv[0];P.x=sv[1];P.y=sv[2];P.z=sv[3];}
 function lpCross(){const D=LDST[LP.d],m=lpMap(P.x,P.y,P.z);P.world=D[0];cols=worlds[D[0]].cols;P.x=m[0];P.y=m[1];P.z=m[2];if(hit(P.x,P.y,P.z)){P.x=D[1];P.y=D[2];P.z=D[3];}P.eye=P.y;P.vy=0;P.yaw+=m[3];LP.open=false;zone=zoneOf();snapFog();}
-const dynOff={plat:[0,0,0],hatch:[HATCH,0,0],tv:[0,0,0],capsule:[0,0,0],tfloor:[0,0,0],cdoor:[0,0,0],bcar:[0,0,150],sp1:[0,0,0],sp2:[0,0,0],pyr:[0,0,0],alien:[0,0,0],uearth:[0,0,0],ufire:[0,0,0],key0:[0,0,0],key1:[0,0,0],key2:[0,0,0],key3:[0,0,0],key4:[0,0,0],key5:[0,0,0],key6:[0,0,0],key7:[0,0,0],key8:[0,0,0],key9:[0,0,0]},Z0=[0,0,0];dynOff.capsuleR=dynOff.capsuleW=dynOff.capsuleG=dynOff.capsule;const dynYaw={txbag0:.3},dynFade={};Object.assign(dynOff,{txglare:null,txcar:[0,0,0],txdoor:[0,0,0],txarm:[0,0,0],txbag0:[5.4,TXY0,-TX0+1.1]});dynOff.txglare=dynOff.txcar;dynOff.trk0=[0,0,0];dynOff.msmk=[0,0,0];dynOff.trk1=[0,0,0];dynOff.trk2=[0,0,0];let capKind='fall';const ST={open:false,t:0,nextL:3,flash:0,wolf:false,nextB:0,jolt:9,shake:0,beat:0};let dispensed=false,capT=0,seq=null;let tvOn=true,solved=false,bankOpen=false,modal=null;const HIDE={camoff:false,mcf:false,msmk:true,trk0:true,trk1:true,trk2:true,txglare:true,txcar:true,txdoor:true,txarm:true,txbag0:false,capsuleG:true,alien:true,abeam:true,ufire:true,ldoorM:false,ldoorO:true,ltree:false,lhillA:false,lhillB:true,tv:false,gcA:false,gcB:true,gcDoor:false,gcOpen:true,bdoor:false,bdoorOpen:true,capsule:true,capsuleR:true,capsuleW:true,tfloor:false,wolf:true,crawlSeal:true,crawlDoor:false,cdoor:false,cstorm:false,subview:true,bcar:true,sp1:true,sp2:true,cf0:true,cf1:true,cf2:true,cf3:true,wdoor:false,wdoorOpen:true,dscr0:false,dscr1:true,dscr2:true,dscr3:true};let sealed=false;const GH={a:0,st:'wait',t:4,p:[0,0,0],ph:0},ghArr=new Float32Array(54),ghBuf=gl.createBuffer();
+const dynOff={plat:[0,0,0],hatch:[HATCH,0,0],tv:[0,0,0],capsule:[0,0,0],tfloor:[0,0,0],cdoor:[0,0,0],bcar:[0,0,150],sp1:[0,0,0],sp2:[0,0,0],pyr:[0,0,0],alien:[0,0,0],uearth:[0,0,0],ufire:[0,0,0],key0:[0,0,0],key1:[0,0,0],key2:[0,0,0],key3:[0,0,0],key4:[0,0,0],key5:[0,0,0],key6:[0,0,0],key7:[0,0,0],key8:[0,0,0],key9:[0,0,0]},Z0=[0,0,0];dynOff.capsuleR=dynOff.capsuleW=dynOff.capsuleG=dynOff.capsule;const dynYaw={txbag0:.3},dynFade={},NOAFF=new Set(['pine','spine','crown','vine'].filter(n=>TEX[n]).map(n=>TEX[n].t));Object.assign(dynOff,{txglare:null,txcar:[0,0,0],txdoor:[0,0,0],txarm:[0,0,0],txbag0:[5.4,TXY0,-TX0+1.1]});dynOff.txglare=dynOff.txcar;dynOff.trk0=[0,0,0];dynOff.msmk=[0,0,0];dynOff.trk1=[0,0,0];dynOff.trk2=[0,0,0];let capKind='fall';const ST={open:false,t:0,nextL:3,flash:0,wolf:false,nextB:0,jolt:9,shake:0,beat:0};let dispensed=false,capT=0,seq=null;let tvOn=true,solved=false,bankOpen=false,modal=null;const HIDE={camoff:false,mcf:false,msmk:true,trk0:true,trk1:true,trk2:true,txglare:true,txcar:true,txdoor:true,txarm:true,txbag0:false,capsuleG:true,alien:true,abeam:true,ufire:true,ldoorM:false,ldoorO:true,ltree:false,lhillA:false,lhillB:true,tv:false,gcA:false,gcB:true,gcDoor:false,gcOpen:true,bdoor:false,bdoorOpen:true,capsule:true,capsuleR:true,capsuleW:true,tfloor:false,wolf:true,crawlSeal:true,crawlDoor:false,cdoor:false,cstorm:false,subview:true,bcar:true,sp1:true,sp2:true,cf0:true,cf1:true,cf2:true,cf3:true,wdoor:false,wdoorOpen:true,dscr0:false,dscr1:true,dscr2:true,dscr3:true};let sealed=false;const GH={a:0,st:'wait',t:4,p:[0,0,0],ph:0},ghArr=new Float32Array(54),ghBuf=gl.createBuffer();
 const staticPix=new Uint8Array(32*32*4);
 
 /* ---------------------------------------------------------------- player */
@@ -415,7 +415,7 @@ function renderWorld(wn,VP,rw,rh,fc,fr,o){
   const D=worlds[wn].draws;gl.viewport(0,0,rw,rh);gl.clearColor(fc[0],fc[1],fc[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform2f(U.uRes,rw,rh);gl.uniform2f(U.uFog,fr[0],fr[1]);gl.uniform3f(U.uFogC,fc[0],fc[1],fc[2]);gl.uniform1i(U.uT,0);
   gl.uniform1f(U.uBright,o.bright||1);gl.uniform1f(U.uMono,o.mono?1:0);const cl=o.clip||[0,0,0,1];gl.uniform4f(U.uClip,cl[0],cl[1],cl[2],cl[3]);
-  const run=L=>{for(const d of L){if((o.noCam&&d.cam)||(d.dyn&&HIDE[d.dyn]))continue;const of=(d.dyn&&dynOff[d.dyn])||Z0;gl.uniform3f(U.uOff,of[0],of[1],of[2]);gl.uniform1f(U.uYaw,(d.dyn&&dynYaw[d.dyn])||0);gl.uniform1f(U.uBright,(o.bright||1)*(d.dyn&&dynFade[d.dyn]!==undefined?dynFade[d.dyn]:1));gl.bindBuffer(gl.ARRAY_BUFFER,d.buf);bind();gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.drawArrays(gl.TRIANGLES,0,d.n);}gl.uniform1f(U.uYaw,0);};
+  const run=L=>{for(const d of L){if((o.noCam&&d.cam)||(d.dyn&&HIDE[d.dyn]))continue;const of=(d.dyn&&dynOff[d.dyn])||Z0;gl.uniform3f(U.uOff,of[0],of[1],of[2]);gl.uniform1f(U.uYaw,(d.dyn&&dynYaw[d.dyn])||0);gl.uniform1f(U.uAff,NOAFF.has(d.tex)?0:.51);gl.uniform1f(U.uBright,(o.bright||1)*(d.dyn&&dynFade[d.dyn]!==undefined?dynFade[d.dyn]:1));gl.bindBuffer(gl.ARRAY_BUFFER,d.buf);bind();gl.bindTexture(gl.TEXTURE_2D,d.tex);gl.drawArrays(gl.TRIANGLES,0,d.n);}gl.uniform1f(U.uYaw,0);gl.uniform1f(U.uAff,.51);};
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniform1f(U.uMode,0);
   gl.uniform1f(U.uSnap,0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,4);run(D.o);gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1f(U.uSnap,1);run(D.o);
   if(o.portal){gl.uniform3f(U.uOff,0,0,0);gl.uniform1f(U.uMode,3);gl.bindBuffer(gl.ARRAY_BUFFER,o.portal===true?portBuf:o.portal);bind();gl.bindTexture(gl.TEXTURE_2D,portT.t);gl.drawArrays(gl.TRIANGLES,0,6);gl.uniform1f(U.uMode,0);}
@@ -477,7 +477,7 @@ function frame(tms){
   if(zone==='b2'||(P.world==='lake'&&PL.dir)){camI=(camI+1)%cams.length;feed(camI);
     for(let i=0;i<staticPix.length;i+=4){const v=tvOn?Math.random()*255|0:9;staticPix[i]=staticPix[i+1]=staticPix[i+2]=v;staticPix[i+3]=255;}
     gl.bindTexture(gl.TEXTURE_2D,TEX.static.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,32,32,gl.RGBA,gl.UNSIGNED_BYTE,staticPix);}
-  lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==='vault'?0:KS.n/10);keyStep(t);
+  lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,.51);keyStep(t);
   const E=[P.x+(Math.random()-.5)*.05*ST.shake,P.eye+P.eh+Math.sin(P.ph*2)*(P.h<1?.015:.03)+(Math.random()-.5)*.05*ST.shake,P.z],C=camera(E,P.yaw,P.pitch,62,RW/RH),inBank=zone==='bank'&&solved;
   if(inBank){const E2=[E[0]+PORT.d[0],E[1]+PORT.d[1],E[2]+PORT.d[2]],H=FOG.house;gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld('lake',camera(E2,P.yaw,P.pitch,62,RW/RH).VP,RW,RH,H.c,H.r,{clip:[0,0,-1,PORT.z+PORT.d[2]],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
