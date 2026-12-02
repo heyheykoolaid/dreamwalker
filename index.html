@@ -595,10 +595,10 @@ box(-7,-7,-5,-1.2,-6.4,3.25,{s:'concrete',t:'shag'});box(1.2,-7,-5,3.25,-6.4,3.2
 box(3.25,-7,-1.25,8.75,-6.4,.85,'concrete');box(3.25,-6.4,-1.25,8.75,-4.2,-1,'concrete');box(3.25,-6.4,.6,8.75,-4.2,.85,'concrete');box(3.25,-4.2,-1.25,8.75,-4,.85,'concrete',{nc:1});
 // the wall of screens
 box(-3.4,-6.4,-4.75,1.6,-5.6,-4,'metal');
-for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;box(x,y,-4.75,x+1.5,y+.74,-4.25,'crt',{nc:1,tint:[.5,.5,.48]});face(2,1,-4.245,x+.12,x+1.38,y+.08,y+.66,'cam'+i,{layer:'d',fit:[0,1,1,0],e:1.1,cell:9});}
+for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;box(x,y,-4.75,x+1.5,y+.74,-4.25,'crt',{nc:1,tint:[.5,.5,.48]});DYN='camon';face(2,1,-4.245,x+.12,x+1.38,y+.08,y+.66,'cam'+i,{layer:'d',fit:[0,1,1,0],e:1.1,cell:9});DYN='';}
 cols.push([-3.4,-6.4+YO,-4.75,1.6,-4+YO,-4.25]);
 // the screens stay dark until something comes up the road
-DYN='camoff';for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;face(2,1,-4.24,x+.1,x+1.4,y+.06,y+.68,'white',{layer:'d',e:.3,tint:[.03,.035,.04],cell:9});}DYN='';
+DYN='camoff';for(let i=0;i<6;i++){const x=-3.25+(i%3)*1.62,y=-5.6+(i/3|0)*.76;face(2,1,-4.245,x+.12,x+1.38,y+.08,y+.66,'white',{layer:'d',e:.3,tint:[.03,.035,.04],cell:9});}DYN='';
 box(-1.2,-6.4,-3.4,-.7,-5.95,-2.9,'metal',{tint:[.5,.5,.5]});box(-1.2,-5.95,-2.98,-.7,-5.4,-2.9,'metal',{nc:1,tint:[.5,.5,.5]});
 // the couch, the television, the console
 box(-4.3,-6.4,0,-3.3,-6.02,2.4,'couch');box(-3.52,-6.02,0,-3.3,-5.5,2.4,'couch',{nc:1,tint:[.9,.9,.9]});box(-4.3,-6.02,0,-3.5,-5.78,.18,'couch',{nc:1});box(-4.3,-6.02,2.22,-3.5,-5.78,2.4,'couch',{nc:1});
@@ -2681,7 +2681,7 @@ function frame(tms){
   if(zone==='b2'||(P.world==='lake'&&PL.dir)){camI=(camI+1)%cams.length;feed(camI);
     for(let i=0;i<staticPix.length;i+=4){const v=tvOn?Math.random()*255|0:9;staticPix[i]=staticPix[i+1]=staticPix[i+2]=v;staticPix[i+3]=255;}
     gl.bindTexture(gl.TEXTURE_2D,TEX.static.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,32,32,gl.RGBA,gl.UNSIGNED_BYTE,staticPix);}
-  lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,.51);keyStep(t);
+  HIDE.camon=!HIDE.camoff;lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,.51);keyStep(t);
   const E=[P.x+(Math.random()-.5)*.05*ST.shake,P.eye+P.eh+Math.sin(P.ph*2)*(P.h<1?.015:.03)+(Math.random()-.5)*.05*ST.shake,P.z],C=camera(E,P.yaw,P.pitch,62,RW/RH),inBank=zone==='bank'&&solved;
   if(inBank){const E2=[E[0]+PORT.d[0],E[1]+PORT.d[1],E[2]+PORT.d[2]],H=FOG.house;gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld('lake',camera(E2,P.yaw,P.pitch,62,RW/RH).VP,RW,RH,H.c,H.r,{clip:[0,0,-1,PORT.z+PORT.d[2]],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
