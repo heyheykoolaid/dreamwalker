@@ -46,6 +46,11 @@ useWorld('lmall');setZ('lmall');
  [3.75,6.25].forEach(z=>{LM_rod([29.5,1,z],[37.5,U+1,z],.03,'wooddark');for(let x=30;x<37.5;x+=1.5)LM_rod([x,(x-29.5)*U/8,z],[x,(x-29.5)*U/8+1,z],.02,'metal');});
  for(let k=0;k<16;k++){const z=46-k*.5,y=(k+1)*U/16;box(53.6,0,z-.5,55.2,y,z,'metal',{tint:[.45,.45,.48]});box(53.6,y-.01,z-.5,55.2,y+.005,z-.44,'white',{nc:1,tint:[.7,.62,.2]});}
  [53.5,55.3].forEach(x=>{poly([[x,0,46.4],[x,1,46.4],[x,U+1,38],[x,U,38]],'metal',{tint:[.32,.32,.35]});poly([[x,0,46.4],[x,U,38],[x,0,38]],'metal',{tint:[.28,.28,.3]});LM_rod([x,1.02,46.4],[x,U+1.02,38],.05,'white',{tint:[.06,.06,.06]});});
+ // later, the stair landing gives way: rubble down the steps, tape across the bottom
+ DYN='lmcollapse';{const RB={nc:1,tint:[.6,.56,.52]};[[33,1.2,4.1,1],[34.6,2.1,5.2,1.3],[36,3,4.4,.9],[31.4,.3,5.4,.7],[37.2,3.6,5.6,1.1]].forEach(q=>box(q[0],q[1],q[2],q[0]+q[3],q[1]+q[3]*.5,q[2]+q[3]*.8,'plaster',RB));
+  poly([[35.2,4.6,3.9],[38.4,4.0,3.9],[38.4,3.1,6.1],[35.2,4.1,6.1]],'quarry',{tint:[.7,.68,.66]});box(37.5,3.4,2.9,40,4.2,7.1,'plaster',{nc:1,tint:[.5,.48,.46]});
+  [.9,1.05].forEach(y=>box(29.15,y,3.6,29.2,y+.05,6.4,'white',{nc:1,e:.8,tint:[1,.85,.1]}));[3.6,6.4].forEach(z=>box(29.1,0,z-.04,29.25,1.1,z+.04,'metal',{nc:1,tint:[.9,.5,.1]}));}DYN='';
+ var LMC=[29,-999,3.7,29.6,-998,6.3];cols.push(LMC);
  // light: tubes under the galleries, globes hung in the wells, the skylights dark with night
  [[0,57,1.4,'x'],[0,52,8.6,'x'],[10,58,51.4,'z'],[3,58,58.6,'z']].forEach(q=>{for(let a=q[0]+3;a<q[1];a+=6){const on=((a/6)|0)%2===0;if(q[3]==='x'){face(1,-1,CH-.02,a,a+1.2,q[2]-.3,q[2]+.3,'white',{layer:'d',e:on?1.5:.12,tint:[1,.94,.8],cell:99});if(on)LM_light(a+.6,3.6,q[2],[.5,.44,.34],7.5);}
    else{face(1,-1,CH-.02,q[2]-.3,q[2]+.3,a,a+1.2,'white',{layer:'d',e:on?1.5:.12,tint:[1,.94,.8],cell:99});if(on)LM_light(q[2],3.6,a+.6,[.5,.44,.34],7.5);}}});
