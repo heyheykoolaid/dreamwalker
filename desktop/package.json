@@ -1,0 +1,37 @@
+{
+  "name": "dream-walker",
+  "productName": "dream walker",
+  "version": "1.0.0",
+  "description": "dream walker",
+  "main": "main.js",
+  "author": "dream walker",
+  "build": {
+    "appId": "local.dreamwalker",
+    "productName": "dream walker",
+    "files": [
+      "index.html",
+      "main.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "dream-walker.exe"
+    },
+    "directories": {
+      "output": "../dist"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  }
+}
