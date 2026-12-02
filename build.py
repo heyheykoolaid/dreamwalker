@@ -55,20 +55,20 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#cfc8b8;fon
   <div class="keys">W A S D — walk &nbsp;·&nbsp; mouse — look &nbsp;·&nbsp; shift — hurry &nbsp;·&nbsp; E — use &nbsp;·&nbsp; F — lighter<br>ESC — this menu &nbsp;·&nbsp; the game saves itself each time you take a key</div></div>
 <div id="start">
   <h1>dream walker</h1>
-  <button data-d="1"><span>01</span>after closing</button>
-  <button data-d="2"><span>02</span>the house on the lake</button>
-  <button data-d="3"><span>03</span>the room under glass</button>
-  <button data-d="4"><span>04</span>ramos</button>
-  <button data-d="5"><span>05</span>the river</button>
-  <button data-d="6"><span>06</span>the cabin</button>
-  <button data-d="7"><span>07</span>the terminal</button>
-  <button data-d="8"><span>08</span>the house in the field</button>
-  <button data-d="9"><span>09</span>the subdivision</button>
-  <button data-d="10"><span>10</span>looking in</button>
-  <button data-d="11"><span>11</span>closing time</button>
-  <button data-d="12"><span>12</span>the inlet</button>
-  <button data-d="13"><span>13</span>behind the mall</button>
-  <button data-d="14"><span>14</span>the taxi</button>
+  <button data-d="1" style="display:none"><span>01</span>after closing</button>
+  <button data-d="2" style="display:none"><span>02</span>the house on the lake</button>
+  <button data-d="3" style="display:none"><span>03</span>the room under glass</button>
+  <button data-d="4" style="display:none"><span>04</span>ramos</button>
+  <button data-d="5" style="display:none"><span>05</span>the river</button>
+  <button data-d="6" style="display:none"><span>06</span>the cabin</button>
+  <button data-d="7" style="display:none"><span>07</span>the terminal</button>
+  <button data-d="8" style="display:none"><span>08</span>the house in the field</button>
+  <button data-d="9" style="display:none"><span>09</span>the subdivision</button>
+  <button data-d="10" style="display:none"><span>10</span>looking in</button>
+  <button data-d="11" style="display:none"><span>11</span>closing time</button>
+  <button data-d="12" style="display:none"><span>12</span>the inlet</button>
+  <button data-d="13" style="display:none"><span>13</span>behind the mall</button>
+  <button data-d="14" style="display:none"><span>14</span>the taxi</button>
   <div class="keys">W A S D — walk &nbsp;·&nbsp; mouse — look &nbsp;·&nbsp; shift — hurry &nbsp;·&nbsp; M — mute<br>arrow keys also turn &nbsp;·&nbsp; on a phone: left thumb walks, right thumb looks</div>
 </div>
 '''

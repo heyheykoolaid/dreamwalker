@@ -464,7 +464,7 @@ function frame(tms){
   if(zone==='b2'||(P.world==='lake'&&PL.dir)){camI=(camI+1)%cams.length;feed(camI);
     for(let i=0;i<staticPix.length;i+=4){const v=tvOn?Math.random()*255|0:9;staticPix[i]=staticPix[i+1]=staticPix[i+2]=v;staticPix[i+3]=255;}
     gl.bindTexture(gl.TEXTURE_2D,TEX.static.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,32,32,gl.RGBA,gl.UNSIGNED_BYTE,staticPix);}
-  lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==='vault'?0:KS.n/10);keyStep(t);
+  lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==='vault'?0:KS.n/10);keyStep(t);
   const E=[P.x+(Math.random()-.5)*.05*ST.shake,P.eye+P.eh+Math.sin(P.ph*2)*(P.h<1?.015:.03)+(Math.random()-.5)*.05*ST.shake,P.z],C=camera(E,P.yaw,P.pitch,62,RW/RH),inBank=zone==='bank'&&solved;
   if(inBank){const E2=[E[0]+PORT.d[0],E[1]+PORT.d[1],E[2]+PORT.d[2]],H=FOG.house;gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld('lake',camera(E2,P.yaw,P.pitch,62,RW/RH).VP,RW,RH,H.c,H.r,{clip:[0,0,-1,PORT.z+PORT.d[2]],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
@@ -474,6 +474,10 @@ function frame(tms){
   renderWorld(P.world,C.VP,RW,RH,fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1),portal:inBank||(inLib&&portBuf2),after:P.world==='taxi'?()=>snowDraw(C,t):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):(P.world==='mall'&&zone!=='mall')?()=>drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f):null});
   requestAnimationFrame(frame);
 }
+// ---- which dreams have been walked in: only those show in level select
+const DREAMOF={mall:1,lake:2,night:3,bunker:4,deep:4,forest:5,cabin:6,dart:7,junk:8,sub:9,town:10,lmall:11,inlet:12,dawn:13,taxi:14},EXPL=new Set([1]);
+try{(JSON.parse(localStorage.getItem('dw-explored')||'[]')||[]).forEach(d=>EXPL.add(+d));const s=JSON.parse(localStorage.getItem('dw-save')||'null');if(s&&s.got)s.got.forEach((g,i)=>{if(g&&KEYS[i]&&DREAMOF[KEYS[i][0]])EXPL.add(DREAMOF[KEYS[i][0]]);});}catch(e){}
+function explStep(){if(!started||seq)return;const d=DREAMOF[P.world];if(d&&!EXPL.has(d)){EXPL.add(d);try{localStorage.setItem('dw-explored',JSON.stringify([...EXPL]));}catch(e){}}}
 // ---- main menu, save and load
 let FREE=false;
 const SCOLS=()=>[gcCol,bdoorCol,tfloorCol,crawlCol,wdoorCol].concat(cdoorCols.map(q=>q.c),platCols.map(q=>q.c));
@@ -496,7 +500,7 @@ const bStart=mkB('start game',()=>{FREE=false;KS.got.fill(false);KS.n=0;KS.clock
  bLevels=mkB('level select',()=>menuShow(true)),bBack=mkB('back',()=>menuShow(false));
 LVB[0].before(bStart,bLoad,bLevels);LVB[LVB.length-1].after(bBack);
 function menuShow(lv){const s=saveRead(),n=s?s.got.filter(Boolean).length:0;bLoad.textContent=s?'load game  ·  '+n+(n===1?' key':' keys'):'load game  ·  nothing saved';bLoad.style.opacity=s?1:.4;
-  [bStart,bLoad,bLevels].forEach(b=>b.style.display=lv?'none':'');LVB.concat(bBack).forEach(b=>b.style.display=lv?'':'none');}
+  [bStart,bLoad,bLevels].forEach(b=>b.style.display=lv?'none':'');LVB.forEach(b=>b.style.display=lv&&EXPL.has(+b.dataset.d)?'':'none');bBack.style.display=lv?'':'none';}
 {const bs=mkB('save game',b=>{const ok=saveGame();b.textContent=ok?'saved.':"can't save right now";setTimeout(()=>b.textContent='save game',1600);}),
   bl=mkB('load game',()=>{if(!saveRead()){bl.textContent='nothing saved';setTimeout(()=>bl.textContent='load game',1600);return;}paused=false;pauseEl.style.display='none';seq=null;loadGame();resume();if(!touchUsed)grab();});
  $('pmute').after(bs,bl);}
@@ -591,7 +595,7 @@ function crashStep(s,dt){const T=s.t;if(T<7){const e=Math.min(1,T/7);dynOff.uear
     else{ovEl.style.background='#f00';ovEl.style.opacity=Math.sin(T*Math.PI/.4)>0?.12:0;}}
   else if(!s.snap){s.snap=1;alnStop();ST.shake=0;ovEl.style.opacity=0;HIDE.ufire=true;fadeEl.style.background='#000';fadeEl.style.opacity=1;}
   else if(T>8.8){resetRun();seen.mall=1;if(!FREE)saveWrite({v:1,fresh:true,got:KS.got,clock:KS.clock});s.s=31;s.t=0;seq=s;setTimeout(()=>caption(KS.n>=KEYS.length?'ten keys. the vault.':'the mall again.'+(KS.n?' older.':'')),1200);}}
-window.__dw={TK,txinfo:()=>{let md=0,mk=0;for(let i=1;i<TXN;i++){md=Math.max(md,Math.abs(TXPK[i]-TXPK[i-1]));mk=Math.max(mk,Math.abs(TXPK[i]));}return[TXPH[TXN].toFixed(4),TXE.map(v=>+v.toFixed(1)),md.toExponential(2),mk.toFixed(4)];},txBoardAt:()=>{TX.st='open';TX.t=5;TX.s=TXSTOP;TX.door=1;txBoard();},TX,txBoard,txExit,txReset,ALN,alnStart,crashStart,enterUfo,goDoor:(b,dz)=>{window.__dw.go('night',LPS[0]-b,LF,DZ+dz,-Math.PI/2,0);},LP,lpOpen,saveGame,loadGame,saveRead,menuShow,capsSpent,candSpent,HIDE,P,PL,worlds,keys,command,elevator,ghost:()=>[GH.st,+GH.a.toFixed(2),GH.p.map(v=>+v.toFixed(1))],sealed:()=>sealed,storm:()=>[+ST.t.toFixed(1),ST.wolf,+ST.flash.toFixed(2)],TH,VIS,WALK,walkPos,KS,KEYS,takeKey,tryVault,enterVault,resetRun,LT,CND,strike,lightCandle,libDoor,openCellar,openCabin,pauseOpen,resume,toTitle,state:()=>[started,paused,solved,bankOpen,dispensed],solve,openBank,target,dispense,startFall,seq:()=>seq&&[seq.s,+seq.t.toFixed(1)],go(w,x,y,z,yaw,pitch){P.h=HT;P.world=w;cols=worlds[w].cols;P.x=x;P.y=y;P.z=z;P.eye=y;P.vy=0;if(yaw!=null)P.yaw=yaw;if(pitch!=null)P.pitch=pitch;zone=zoneOf();snapFog();},start(d){started=true;startEl.style.display='none';spawn(d||1);}};
+window.__dw={EXPL,txinfo:()=>{let md=0,mk=0;for(let i=1;i<TXN;i++){md=Math.max(md,Math.abs(TXPK[i]-TXPK[i-1]));mk=Math.max(mk,Math.abs(TXPK[i]));}return[TXPH[TXN].toFixed(4),TXE.map(v=>+v.toFixed(1)),md.toExponential(2),mk.toFixed(4)];},txBoardAt:()=>{TX.st='open';TX.t=5;TX.s=TXSTOP;TX.door=1;txBoard();},TX,txBoard,txExit,txReset,ALN,alnStart,crashStart,enterUfo,goDoor:(b,dz)=>{window.__dw.go('night',LPS[0]-b,LF,DZ+dz,-Math.PI/2,0);},LP,lpOpen,saveGame,loadGame,saveRead,menuShow,capsSpent,candSpent,HIDE,P,PL,worlds,keys,command,elevator,ghost:()=>[GH.st,+GH.a.toFixed(2),GH.p.map(v=>+v.toFixed(1))],sealed:()=>sealed,storm:()=>[+ST.t.toFixed(1),ST.wolf,+ST.flash.toFixed(2)],TH,VIS,WALK,walkPos,KS,KEYS,takeKey,tryVault,enterVault,resetRun,LT,CND,strike,lightCandle,libDoor,openCellar,openCabin,pauseOpen,resume,toTitle,state:()=>[started,paused,solved,bankOpen,dispensed],solve,openBank,target,dispense,startFall,seq:()=>seq&&[seq.s,+seq.t.toFixed(1)],go(w,x,y,z,yaw,pitch){P.h=HT;P.world=w;cols=worlds[w].cols;P.x=x;P.y=y;P.z=z;P.eye=y;P.vy=0;if(yaw!=null)P.yaw=yaw;if(pitch!=null)P.pitch=pitch;zone=zoneOf();snapFog();},start(d){started=true;startEl.style.display='none';spawn(d||1);}};
 requestAnimationFrame(frame);
 })();
 </script>
