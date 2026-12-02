@@ -18,7 +18,7 @@ useWorld('inlet');setZ('inlet');
  for(let i=0;i<40;i++){const x=-60+i*4.4+((i*7)%5)*.5,s=.5+((i*13)%7)*.14;box(x-s,INH(x)-.7,13.6-s,x+s,INH(x)+s*.5,13.6+s*.8,'boulder',{nc:1,tint:[.4,.42,.5]});}
  box(-8.2,-.9,13,-6.6,.3,23,'wood',{nc:1,tint:[.5,.46,.4]});[[-8.2,16],[-6.7,16],[-8.2,22.8],[-6.7,22.8]].forEach(q=>box(q[0],-1.2,q[1],q[0]+.14,.9,q[1]+.14,'wooddark',{nc:1}));box(-6.3,-.6,18,-4.9,-.1,21.6,'white',{nc:1,tint:[.3,.5,.4]});box(-6.2,-.1,18.1,-5,0,21.5,'white',{nc:1,tint:[.12,.1,.08]});
  // sky: stars, a moon, its light on the water
- for(let i=0;i<150;i++){const a=(i*2.399)%6.28318,e=.08+((i*.618)%1)*1.2,d=[Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)],c=[d[0]*390,d[1]*390,d[2]*390],s=.5+((i*7)%5)*.3,b=.5+((i*11)%6)*.1;if(Math.abs(d[2])>Math.abs(d[0]))face(2,d[2]>0?-1:1,c[2],c[0]-s,c[0]+s,c[1]-s,c[1]+s,'white',{e:1,nofog:1,tint:[b,b,b*1.1],cell:99});else face(0,d[0]>0?-1:1,c[0],c[2]-s,c[2]+s,c[1]-s,c[1]+s,'white',{e:1,nofog:1,tint:[b,b,b*1.1],cell:99});}
+ for(let i=0;i<150;i++){const a=rnd()*6.28318,e=Math.asin(.06+rnd()*.94),d=[Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)],c=[d[0]*390,d[1]*390,d[2]*390],s=.9+rnd()*.7,b=.45+rnd()*.5;if(Math.abs(d[2])>Math.abs(d[0]))face(2,d[2]>0?-1:1,c[2],c[0]-s,c[0]+s,c[1]-s,c[1]+s,'white',{e:1,nofog:1,tint:[b,b,b*1.1],cell:99});else face(0,d[0]>0?-1:1,c[0],c[2]-s,c[2]+s,c[1]-s,c[1]+s,'white',{e:1,nofog:1,tint:[b,b,b*1.1],cell:99});}
  face(2,-1,385,-150,-126,96,120,'dot',{fit:true,e:1.6,nofog:1,layer:'add',tint:[1,.98,.86],cell:99});for(let k=0;k<9;k++)face(1,1,-.48,-58-k*7-1.6,-58-k*7+1.6+k*.4,26+k*6.6,27+k*6.6,'white',{e:.22,nofog:1,layer:'d',tint:[1,.98,.86],cell:99});
  // ---- the house: stone below, yellow clapboard above, a deck over the water side, a line of washing
  const w2=(ax,cIn,cOut,a0,a1,ops)=>{const m=(cIn+cOut)/2;setZ('cellar');wall(ax,Math.min(cIn,m),Math.max(cIn,m),a0,a1,0,2.4,'block',ops,{tint:[1.5,1.5,1.5]});setZ('inlet');wall(ax,Math.min(m,cOut),Math.max(m,cOut),a0,a1,0,2.6,'cabinstone',ops,{tint:[.8,.8,.86]});};
@@ -33,7 +33,7 @@ useWorld('inlet');setZ('inlet');
  [[-5,3.14,5,3.2],[-5,0,-4.94,3.2],[4.94,0,5,3.2]].forEach(q=>{box(q[0],3.8,q[1],q[2],3.88,q[3],'white',{nc:1,tint:[.7,.7,.72]});});for(let x=-4.9;x<5;x+=.5)box(x,2.9,3.15,x+.05,3.8,3.19,'white',{nc:1,tint:[.7,.7,.72]});
  light(0,2.3,1.6,[.6,.48,.3],6);box(-.08,2.5,1.5,.08,2.72,1.66,'white',{nc:1,e:1.3,tint:[1,.85,.55]});light(-2.8,4.6,1.4,[.5,.4,.26],5);
  {const A=[4.96,3.95,3.17],B=[16,INH(16)+4.3,9.5],L=k=>[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k-.5*Math.sin(k*3.14159),A[2]+(B[2]-A[2])*k];rod([16,INH(16)-.2,9.5],[16,INH(16)+4.4,9.5],.07,'wood',{tint:[.6,.56,.5]});cols.push([15.8,0,9.3,16.2,5,9.7]);
-  for(let k=0;k<12;k++)rod(L(k/12),L((k+1)/12),.012,'white',{e:1,tint:[.5,.5,.55]});
+  for(let k=0;k<12;k++)rod(L(k/12),L((k+1)/12),.024,'white',{e:.32,tint:[.42,.42,.44]});
   [[.14,.2,1.5,[.8,.8,.84]],[.36,.1,.75,[.2,.3,.6]],[.48,.1,.7,[.7,.2,.2]],[.6,.07,.5,[.8,.76,.6]],[.7,.04,.3,[.5,.5,.5]],[.76,.04,.3,[.5,.5,.5]]].forEach(q=>{const a=L(q[0]),b=L(q[0]+q[1]);poly([[a[0],a[1],a[2]],[b[0],b[1],b[2]],[b[0],b[1]-q[2],b[2]],[a[0],a[1]-q[2],a[2]]],'white',{n:[.47,0,-.88],tint:q[3]});});}
  // ---- the cellar
  setZ('cellar');light(0,2,-1.2,[1,.1,.07],8);light(0,1.6,-5,[.4,.04,.04],7);
