@@ -840,7 +840,9 @@ function plane(dir,y,x0,x1,z0,z1,tex,o,holes){const h=(holes||[]).find(q=>q[0]<x
   const R=holes.filter(q=>q!==h);plane(dir,y,x0,h[0],z0,z1,tex,o,R);plane(dir,y,h[2],x1,z0,z1,tex,o,R);plane(dir,y,h[0],h[2],z0,h[1],tex,o,R);plane(dir,y,h[0],h[2],h[3],z1,tex,o,R);}
 function slabCol(y0,y1,x0,x1,z0,z1,h){cols.push([x0,y0,z0,h[0],y1,z1],[h[2],y0,z0,x1,y1,z1],[h[0],y0,z0,h[2],y1,h[1]],[h[0],y0,h[3],h[2],y1,z1]);}
 function shaftWalls(h,y0,y1,tex){box(h[0]-.2,y0,h[1]-.2,h[0],y1,h[3]+.2,tex);box(h[2],y0,h[1]-.2,h[2]+.2,y1,h[3]+.2,tex);box(h[0],y0,h[1]-.2,h[2],y1,h[1],tex);box(h[0],y0,h[3],h[2],y1,h[3]+.2,tex);}
-const ladder=(x,z0,z1,y0,y1)=>face(0,1,x,z0,z1,y0,y1,'ladder',{fit:[0,0,1,(y1-y0)/.4],e:.5,cell:99});
+// a real ladder: two rails standing off the wall and round rungs between them
+var LADDER3=(x,dir,z0,z1,y0,y1,tex,o)=>{o=Object.assign({nc:1},o||{});const a=x+dir*.03,b=x+dir*.1,lo=Math.min(a,b),hi=Math.max(a,b);box(lo,y0,z0,hi,y1,z0+.06,tex,o);box(lo,y0,z1-.06,hi,y1,z1,tex,o);for(let y=y0+.25;y<y1-.05;y+=.3)box(lo+.015,y,z0+.06,hi-.015,y+.035,z1-.06,tex,o);};
+const ladder=(x,z0,z1,y0,y1)=>LADDER3(x,-1,z0,z1,y0,y1,'metal',{tint:[.55,.58,.62]});
 // lamps first
 [[2,1],[4,3],[6,5],[6,2],[9,1],[12,3],[11,5],[10,7],[12,9],[1,5],[3,7],[8,9],[1,9],[8,3]].forEach(c=>light(GX+3*c[0]+1.5,BF+2.25,GZ+3*c[1]+1.5,[.85,.62,.3],8));
 light(-3,BF+2.2,-3.5,[.5,.4,.22],5.5);light(46,BF+3.4,20.5,[1,.8,.46],10);light(49.2,BF+1,23.6,[.2,.5,.3],3.5);
@@ -1562,7 +1564,7 @@ useWorld('town');setZ('town');
  [[F,3.1,[.9,.86,.8]],[3.3,5.4,[1.25,.95,.5]],[5.6,7.7,[.85,.7,1.15]],[7.9,TOP,[.7,1.05,.75]]].forEach((q,i)=>{const o={nc:1,tint:q[2]};box(X0,q[0],Z0,X0+.08,q[1],Z1,'plaster',o);box(X0+.08,q[0],Z0,22,q[1],Z0+.08,'plaster',o);box(X0+.08,q[0],Z1-.08,22,q[1],Z1,'plaster',o);if(i)box(21.9,i===1?4.9:q[0],Z0+.08,21.98,q[1],Z1-.08,'plaster',o);});
  face(1,-1,TOP,X0,22,Z0,Z1,'plaster',{tint:[.7,1,.75]});
  // the ladders
- [[HA,F,FL[0],1],[HB,FL[0],FL[1],-1],[HA,FL[1],FL[2],1]].forEach(q=>{const H=q[0],x=q[3]>0?H[2]-.04:H[0]+.04,z0=H[1]+.4,z1=H[3]-.4;face(0,1,x,z0,z1,q[1],q[2]+1.1,'ladder',{fit:[0,0,1,(q[2]+1.1-q[1])/.4],e:.6,cell:99});LADT.push([H[0],H[1],H[2],H[3],q[1]-.02,q[2]+.25]);});
+ [[HA,F,FL[0],1],[HB,FL[0],FL[1],-1],[HA,FL[1],FL[2],1]].forEach(q=>{const H=q[0],x=q[3]>0?H[2]-.04:H[0]+.04,z0=H[1]+.4,z1=H[3]-.4;LADDER3(x,q[3]>0?-1:1,z0,z1,q[1],q[2]+1.1,'wood',{tint:[.62,.5,.36]});LADT.push([H[0],H[1],H[2],H[3],q[1]-.02,q[2]+.25]);});
  // back room: stock that never sold, a bare bulb
  light(20.2,2.6,-22.4,[.9,.75,.5],5.5);box(20.18,2.75,-22.42,20.22,3.1,-22.38,'white',{nc:1,tint:[.2,.2,.2]});box(20.12,2.63,-22.48,20.28,2.76,-22.32,'white',{nc:1,e:1.1,tint:[1,.85,.55]});
  box(20.4,F,-24.4,21.6,F+.5,-23.6,'cardboard');box(20.5,F+.5,-24.35,21.2,F+.95,-23.7,'cardboard',{nc:1,tint:[.85,.8,.75]});box(18.5,F,-21.4,19.3,F+.45,-20.7,'cardboard',{tint:[.8,.76,.7]});box(19.5,F,-21.3,20.5,F+1.5,-20.62,'wood',{tint:[.6,.52,.42]});
@@ -1602,6 +1604,10 @@ const harbourBridge=(BZ,DK,TT,T1,T2,A0,A1,plain)=>{const sg=BZ<0?1:-1,G={e:1,nof
  Q(A0-30,DK-3,A0,DK,.7);poly([[A0-34,-1.3,BZ],[A0+2,-1.3,BZ],[A0+2,DK-.7,BZ],[A0-34,DK-4,BZ]],'white',Object.assign({n:[0,0,1]},G,{tint:[.06,.07,.09]}));};
 harbourBridge(-175,21,60,150,300,88,380,false);harbourBridge(215,27,74,165,345,92,400,true);
 
+// the mall at closing time has its own: shoppers who never left, on both floors
+const MWPATH=[[[3,1.6],[58.5,1.6],[58.5,57]],[[51.5,57],[51.5,8.5],[3,8.5]],[[1,1.4],[58.6,1.4],[58.6,58]],[[51.4,58],[51.4,8.6],[1,8.6]]].map((p,i)=>{const c=[0];for(let j=1;j<p.length;j++)c.push(c[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));return{p,c,L:c[c.length-1],y:i<2?0:4.6};}),MWALK=[];
+[[0,4,2],[0,52,1],[0,84,2],[1,10,1],[1,40,2],[1,77,1],[2,20,1],[2,66,2],[3,30,1],[3,70,1]].forEach((q,gi)=>{for(let k=0;k<q[2];k++)MWALK.push({pa:q[0],s:q[1]+k*.25,v:.8+(gi%4)*.08,off:(k-(q[2]-1)/2)*.55,vr:(gi+k)%2,ph:gi*1.3+k});});
+
 /* ================================================================ DREAM 11 · the L-shaped mall, just closed, and the game store */
 ZN.lmall={amb:[.2,.19,.17]};ZN.gamestore={amb:[.5,.48,.47]};
 mk('vacant',128,64,(x,w,h)=>{fill(x,w,h,'#0d0e11');x.fillStyle='#15171c';x.fillRect(3,3,122,58);x.fillStyle='rgba(150,170,210,.07)';x.beginPath();x.moveTo(20,3);x.lineTo(44,3);x.lineTo(14,61);x.lineTo(3,61);x.lineTo(3,40);x.fill();
@@ -1634,7 +1640,7 @@ const LM_face=face,LM_box=box,LM_light=light,LM_rod=rod;
 useWorld('lmall');setZ('lmall');
 {const CH=4.2,U=4.6,RH=9.4,PL={tint:[.86,.82,.76]},D={layer:'d',cell:99},Q={s:'plaster',t:'quarry'},SL={tint:[1,1,1]};
  // ground floor and roof; the wells down the middle are open to the skylights
- face(1,1,0,0,60,0,10,'quarry',{tint:[.85,.85,.85]});face(1,1,0,50,60,10,60,'quarry',{tint:[.85,.85,.85]});cols.push([-2,-1,-2,62,0,62]);
+ face(1,1,0,0,60,0,10,'quarry',{tint:[.85,.85,.85]});face(1,1,0,50,60,10,60,'quarry',{tint:[.85,.85,.85]});cols.push([-2,-1,-2,62,0,62],[49,-1,59,61,0,69]);
  face(1,-1,RH,0,60,0,10,'ceil',PL);face(1,-1,RH,50,60,10,60,'ceil',PL);
  // the upper galleries: an outer ring and an inner ring, joined by two landings
  const G=[[0,0,60,2.8],[57.2,2.8,60,60],[0,7.2,52.8,10],[50,10,52.8,60],[37.5,2.8,40,7.2],[52.8,35.5,57.2,38]];
@@ -2552,9 +2558,9 @@ function drawMotes(C,t,L,yb,ys,cf){
       put(a[0],a[1],a[2],0,1,c);put(b[0],b[1],b[2],1,1,c);put(cc[0],cc[1],cc[2],1,0,c);put(a[0],a[1],a[2],0,1,c);put(cc[0],cc[1],cc[2],1,0,c);put(dd[0],dd[1],dd[2],0,0,c);}
     gl.uniform3f(U.uOff,0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,moteBuf);gl.bufferData(gl.ARRAY_BUFFER,moteArr,gl.DYNAMIC_DRAW);bind();gl.bindTexture(gl.TEXTURE_2D,TEX.dot.t);gl.drawArrays(gl.TRIANGLES,0,MOTES*6);}
 const wkArr=new Float32Array(54),wkBuf=gl.createBuffer();
-function walkPos(w){const pa=WPATH[w.pa],s=((w.s%pa.L)+pa.L)%pa.L;let i=1;while(i<pa.c.length-1&&pa.c[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],k=(s-pa.c[i-1])/(pa.c[i]-pa.c[i-1]),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=a[0]+dx*k-dz/l*w.off,z=a[1]+dz*k+dx/l*w.off;return[x,TOWNG(x),z,Math.min(1,Math.min(s,pa.L-s)/5)];}
-function walkDraw(C,t){const R=C.R;gl.uniform3f(U.uOff,0,0,0);gl.bindTexture(gl.TEXTURE_2D,TEX.passer.t);
-  for(const w of WALK){const p=walkPos(w);if(Math.hypot(p[0]-P.x,p[2]-P.z)>70)continue;const c=.24*p[3],y=p[1]+.03+Math.abs(Math.sin(t*5.2*w.v+w.ph))*.035,u0=w.vr*.5,hw=.44,h=1.85;let o=0;
+function walkPos(w,PA){const pa=(PA||WPATH)[w.pa],s=((w.s%pa.L)+pa.L)%pa.L;let i=1;while(i<pa.c.length-1&&pa.c[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],k=(s-pa.c[i-1])/(pa.c[i]-pa.c[i-1]),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=a[0]+dx*k-dz/l*w.off,z=a[1]+dz*k+dx/l*w.off;return[x,pa.y!==undefined?pa.y:TOWNG(x),z,Math.min(1,Math.min(s,pa.L-s)/5)];}
+function walkDraw(C,t,LS,PA){const R=C.R;gl.uniform3f(U.uOff,0,0,0);gl.bindTexture(gl.TEXTURE_2D,TEX.passer.t);
+  for(const w of LS||WALK){const p=walkPos(w,PA);if(Math.hypot(p[0]-P.x,p[2]-P.z)>70)continue;const c=.24*p[3],y=p[1]+.03+Math.abs(Math.sin(t*5.2*w.v+w.ph))*.035,u0=w.vr*.5,hw=.44,h=1.85;let o=0;
     [[-1,0,0,1],[1,0,1,1],[1,1,1,0],[-1,0,0,1],[1,1,1,0],[-1,1,0,0]].forEach(v=>{wkArr[o++]=p[0]+R[0]*hw*v[0];wkArr[o++]=y+h*v[1];wkArr[o++]=p[2]+R[2]*hw*v[0];wkArr[o++]=u0+v[2]*.5;wkArr[o++]=v[3];wkArr[o++]=c*.85;wkArr[o++]=c*.92;wkArr[o++]=c*1.15;wkArr[o++]=.35;});
     gl.bindBuffer(gl.ARRAY_BUFFER,wkBuf);gl.bufferData(gl.ARRAY_BUFFER,wkArr,gl.DYNAMIC_DRAW);bind();gl.drawArrays(gl.TRIANGLES,0,6);}}
 function ghostDraw(C){const dk=P.world==='junk',R=C.R,w=dk?.8:.95,h=(dk?2.7:3.3)*(dk?GH.a:1),x=GH.p[0],y=GH.p[1]+.15+Math.sin(GH.ph*.9)*.07,z=GH.p[2],c=dk?.03:.3*GH.a*(.82+.18*Math.sin(GH.ph*7.3)*Math.sin(GH.ph*3.1));let o=0;if(dk){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.uMode,1);}
@@ -2600,7 +2606,7 @@ function frame(tms){
   if(VIS.st>0&&VIS.st<3&&!paused&&started)visitStep(dt);
   if(P.world==='vault'&&!seen.pyr&&Math.hypot(P.x,P.z)<4){seen.pyr=1;caption('a small pyramid. it looks like it is filled with galaxies.');}
   if(P.world==='inlet'&&!paused){filmT-=dt;if(filmT<0){filmT=.3+Math.random()*2.2;const k=Math.random()*4|0;for(let i=0;i<4;i++)HIDE['dscr'+i]=i!==k;}}
-  if(P.world==='town'&&started&&!paused)for(const w of WALK)w.s+=w.v*dt;
+  if(P.world==='town'&&started&&!paused)for(const w of WALK)w.s+=w.v*dt;for(const w of MWALK)w.s+=w.v*dt;
   if(P.world==='forest'&&started&&!seen.huts&&Math.hypot(P.x-JSX,P.z-JSZ)<24){seen.huts=1;caption('you know who lives here. you do not know how you know.');}
   cols=worlds[P.world].cols;
   if(!paused&&(P.world==='lake'||P.world==='bunker'||PL.dir))platStep(dt);
@@ -2652,7 +2658,7 @@ function frame(tms){
   const inLib=LP.open&&P.world==='night'&&zone==='library';
   if(inLib){const D=LDST[LP.d],m=lpMap(E[0],E[1],E[2]),fx=-Math.sin(D[4]),fz=-Math.cos(D[4]);gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld(D[0],camera([m[0],m[1],m[2]],P.yaw+m[3],P.pitch,62,RW/RH).VP,RW,RH,LP.fog.c,LP.fog.r,{clip:[fx,0,fz,-(fx*D[1]+fz*D[3])+.02],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
-  renderWorld(P.world,C.VP,RW,RH,fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1),portal:inBank||(inLib&&portBuf2),after:P.world==='taxi'?()=>snowDraw(C,t):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):(P.world==='mall'&&zone!=='mall')?()=>drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f):null});
+  renderWorld(P.world,C.VP,RW,RH,fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1),portal:inBank||(inLib&&portBuf2),after:P.world==='taxi'?()=>snowDraw(C,t):P.world==='lmall'?()=>walkDraw(C,t,MWALK,MWPATH):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):(P.world==='mall'&&zone!=='mall')?()=>drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f):null});
   requestAnimationFrame(frame);
 }
 // ---- which dreams have been walked in: only those show in level select

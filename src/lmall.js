@@ -30,7 +30,7 @@ const LM_face=face,LM_box=box,LM_light=light,LM_rod=rod;
 useWorld('lmall');setZ('lmall');
 {const CH=4.2,U=4.6,RH=9.4,PL={tint:[.86,.82,.76]},D={layer:'d',cell:99},Q={s:'plaster',t:'quarry'},SL={tint:[1,1,1]};
  // ground floor and roof; the wells down the middle are open to the skylights
- face(1,1,0,0,60,0,10,'quarry',{tint:[.85,.85,.85]});face(1,1,0,50,60,10,60,'quarry',{tint:[.85,.85,.85]});cols.push([-2,-1,-2,62,0,62]);
+ face(1,1,0,0,60,0,10,'quarry',{tint:[.85,.85,.85]});face(1,1,0,50,60,10,60,'quarry',{tint:[.85,.85,.85]});cols.push([-2,-1,-2,62,0,62],[49,-1,59,61,0,69]);
  face(1,-1,RH,0,60,0,10,'ceil',PL);face(1,-1,RH,50,60,10,60,'ceil',PL);
  // the upper galleries: an outer ring and an inner ring, joined by two landings
  const G=[[0,0,60,2.8],[57.2,2.8,60,60],[0,7.2,52.8,10],[50,10,52.8,60],[37.5,2.8,40,7.2],[52.8,35.5,57.2,38]];

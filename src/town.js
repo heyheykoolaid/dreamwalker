@@ -139,7 +139,7 @@ useWorld('town');setZ('town');
  [[F,3.1,[.9,.86,.8]],[3.3,5.4,[1.25,.95,.5]],[5.6,7.7,[.85,.7,1.15]],[7.9,TOP,[.7,1.05,.75]]].forEach((q,i)=>{const o={nc:1,tint:q[2]};box(X0,q[0],Z0,X0+.08,q[1],Z1,'plaster',o);box(X0+.08,q[0],Z0,22,q[1],Z0+.08,'plaster',o);box(X0+.08,q[0],Z1-.08,22,q[1],Z1,'plaster',o);if(i)box(21.9,i===1?4.9:q[0],Z0+.08,21.98,q[1],Z1-.08,'plaster',o);});
  face(1,-1,TOP,X0,22,Z0,Z1,'plaster',{tint:[.7,1,.75]});
  // the ladders
- [[HA,F,FL[0],1],[HB,FL[0],FL[1],-1],[HA,FL[1],FL[2],1]].forEach(q=>{const H=q[0],x=q[3]>0?H[2]-.04:H[0]+.04,z0=H[1]+.4,z1=H[3]-.4;face(0,1,x,z0,z1,q[1],q[2]+1.1,'ladder',{fit:[0,0,1,(q[2]+1.1-q[1])/.4],e:.6,cell:99});LADT.push([H[0],H[1],H[2],H[3],q[1]-.02,q[2]+.25]);});
+ [[HA,F,FL[0],1],[HB,FL[0],FL[1],-1],[HA,FL[1],FL[2],1]].forEach(q=>{const H=q[0],x=q[3]>0?H[2]-.04:H[0]+.04,z0=H[1]+.4,z1=H[3]-.4;LADDER3(x,q[3]>0?-1:1,z0,z1,q[1],q[2]+1.1,'wood',{tint:[.62,.5,.36]});LADT.push([H[0],H[1],H[2],H[3],q[1]-.02,q[2]+.25]);});
  // back room: stock that never sold, a bare bulb
  light(20.2,2.6,-22.4,[.9,.75,.5],5.5);box(20.18,2.75,-22.42,20.22,3.1,-22.38,'white',{nc:1,tint:[.2,.2,.2]});box(20.12,2.63,-22.48,20.28,2.76,-22.32,'white',{nc:1,e:1.1,tint:[1,.85,.55]});
  box(20.4,F,-24.4,21.6,F+.5,-23.6,'cardboard');box(20.5,F+.5,-24.35,21.2,F+.95,-23.7,'cardboard',{nc:1,tint:[.85,.8,.75]});box(18.5,F,-21.4,19.3,F+.45,-20.7,'cardboard',{tint:[.8,.76,.7]});box(19.5,F,-21.3,20.5,F+1.5,-20.62,'wood',{tint:[.6,.52,.42]});
@@ -178,3 +178,7 @@ const harbourBridge=(BZ,DK,TT,T1,T2,A0,A1,plain)=>{const sg=BZ<0?1:-1,G={e:1,nof
  for(let x=A0+4;x<A1;x+=9){face(2,1,BZ+sg*.3,x,x+.9,DK+1.2,DK+2,'white',{e:1,nofog:1,tint:plain?[1,.9,.7]:[1,.8,.45],cell:99});face(1,1,-1.27,x-.4,x+1.3,sg>0?BZ+6:BZ-40,sg>0?BZ+40:BZ-6,'white',{e:.1,nofog:1,layer:'d',tint:[1,.8,.5],cell:99});}
  Q(A0-30,DK-3,A0,DK,.7);poly([[A0-34,-1.3,BZ],[A0+2,-1.3,BZ],[A0+2,DK-.7,BZ],[A0-34,DK-4,BZ]],'white',Object.assign({n:[0,0,1]},G,{tint:[.06,.07,.09]}));};
 harbourBridge(-175,21,60,150,300,88,380,false);harbourBridge(215,27,74,165,345,92,400,true);
+
+// the mall at closing time has its own: shoppers who never left, on both floors
+const MWPATH=[[[3,1.6],[58.5,1.6],[58.5,57]],[[51.5,57],[51.5,8.5],[3,8.5]],[[1,1.4],[58.6,1.4],[58.6,58]],[[51.4,58],[51.4,8.6],[1,8.6]]].map((p,i)=>{const c=[0];for(let j=1;j<p.length;j++)c.push(c[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));return{p,c,L:c[c.length-1],y:i<2?0:4.6};}),MWALK=[];
+[[0,4,2],[0,52,1],[0,84,2],[1,10,1],[1,40,2],[1,77,1],[2,20,1],[2,66,2],[3,30,1],[3,70,1]].forEach((q,gi)=>{for(let k=0;k<q[2];k++)MWALK.push({pa:q[0],s:q[1]+k*.25,v:.8+(gi%4)*.08,off:(k-(q[2]-1)/2)*.55,vr:(gi+k)%2,ph:gi*1.3+k});});

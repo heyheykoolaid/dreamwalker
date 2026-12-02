@@ -371,9 +371,9 @@ function drawMotes(C,t,L,yb,ys,cf){
       put(a[0],a[1],a[2],0,1,c);put(b[0],b[1],b[2],1,1,c);put(cc[0],cc[1],cc[2],1,0,c);put(a[0],a[1],a[2],0,1,c);put(cc[0],cc[1],cc[2],1,0,c);put(dd[0],dd[1],dd[2],0,0,c);}
     gl.uniform3f(U.uOff,0,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,moteBuf);gl.bufferData(gl.ARRAY_BUFFER,moteArr,gl.DYNAMIC_DRAW);bind();gl.bindTexture(gl.TEXTURE_2D,TEX.dot.t);gl.drawArrays(gl.TRIANGLES,0,MOTES*6);}
 const wkArr=new Float32Array(54),wkBuf=gl.createBuffer();
-function walkPos(w){const pa=WPATH[w.pa],s=((w.s%pa.L)+pa.L)%pa.L;let i=1;while(i<pa.c.length-1&&pa.c[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],k=(s-pa.c[i-1])/(pa.c[i]-pa.c[i-1]),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=a[0]+dx*k-dz/l*w.off,z=a[1]+dz*k+dx/l*w.off;return[x,TOWNG(x),z,Math.min(1,Math.min(s,pa.L-s)/5)];}
-function walkDraw(C,t){const R=C.R;gl.uniform3f(U.uOff,0,0,0);gl.bindTexture(gl.TEXTURE_2D,TEX.passer.t);
-  for(const w of WALK){const p=walkPos(w);if(Math.hypot(p[0]-P.x,p[2]-P.z)>70)continue;const c=.24*p[3],y=p[1]+.03+Math.abs(Math.sin(t*5.2*w.v+w.ph))*.035,u0=w.vr*.5,hw=.44,h=1.85;let o=0;
+function walkPos(w,PA){const pa=(PA||WPATH)[w.pa],s=((w.s%pa.L)+pa.L)%pa.L;let i=1;while(i<pa.c.length-1&&pa.c[i]<s)i++;const a=pa.p[i-1],b=pa.p[i],k=(s-pa.c[i-1])/(pa.c[i]-pa.c[i-1]),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=a[0]+dx*k-dz/l*w.off,z=a[1]+dz*k+dx/l*w.off;return[x,pa.y!==undefined?pa.y:TOWNG(x),z,Math.min(1,Math.min(s,pa.L-s)/5)];}
+function walkDraw(C,t,LS,PA){const R=C.R;gl.uniform3f(U.uOff,0,0,0);gl.bindTexture(gl.TEXTURE_2D,TEX.passer.t);
+  for(const w of LS||WALK){const p=walkPos(w,PA);if(Math.hypot(p[0]-P.x,p[2]-P.z)>70)continue;const c=.24*p[3],y=p[1]+.03+Math.abs(Math.sin(t*5.2*w.v+w.ph))*.035,u0=w.vr*.5,hw=.44,h=1.85;let o=0;
     [[-1,0,0,1],[1,0,1,1],[1,1,1,0],[-1,0,0,1],[1,1,1,0],[-1,1,0,0]].forEach(v=>{wkArr[o++]=p[0]+R[0]*hw*v[0];wkArr[o++]=y+h*v[1];wkArr[o++]=p[2]+R[2]*hw*v[0];wkArr[o++]=u0+v[2]*.5;wkArr[o++]=v[3];wkArr[o++]=c*.85;wkArr[o++]=c*.92;wkArr[o++]=c*1.15;wkArr[o++]=.35;});
     gl.bindBuffer(gl.ARRAY_BUFFER,wkBuf);gl.bufferData(gl.ARRAY_BUFFER,wkArr,gl.DYNAMIC_DRAW);bind();gl.drawArrays(gl.TRIANGLES,0,6);}}
 function ghostDraw(C){const dk=P.world==='junk',R=C.R,w=dk?.8:.95,h=(dk?2.7:3.3)*(dk?GH.a:1),x=GH.p[0],y=GH.p[1]+.15+Math.sin(GH.ph*.9)*.07,z=GH.p[2],c=dk?.03:.3*GH.a*(.82+.18*Math.sin(GH.ph*7.3)*Math.sin(GH.ph*3.1));let o=0;if(dk){gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U.uMode,1);}
@@ -419,7 +419,7 @@ function frame(tms){
   if(VIS.st>0&&VIS.st<3&&!paused&&started)visitStep(dt);
   if(P.world==='vault'&&!seen.pyr&&Math.hypot(P.x,P.z)<4){seen.pyr=1;caption('a small pyramid. it looks like it is filled with galaxies.');}
   if(P.world==='inlet'&&!paused){filmT-=dt;if(filmT<0){filmT=.3+Math.random()*2.2;const k=Math.random()*4|0;for(let i=0;i<4;i++)HIDE['dscr'+i]=i!==k;}}
-  if(P.world==='town'&&started&&!paused)for(const w of WALK)w.s+=w.v*dt;
+  if(P.world==='town'&&started&&!paused)for(const w of WALK)w.s+=w.v*dt;for(const w of MWALK)w.s+=w.v*dt;
   if(P.world==='forest'&&started&&!seen.huts&&Math.hypot(P.x-JSX,P.z-JSZ)<24){seen.huts=1;caption('you know who lives here. you do not know how you know.');}
   cols=worlds[P.world].cols;
   if(!paused&&(P.world==='lake'||P.world==='bunker'||PL.dir))platStep(dt);
@@ -471,7 +471,7 @@ function frame(tms){
   const inLib=LP.open&&P.world==='night'&&zone==='library';
   if(inLib){const D=LDST[LP.d],m=lpMap(E[0],E[1],E[2]),fx=-Math.sin(D[4]),fz=-Math.cos(D[4]);gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld(D[0],camera([m[0],m[1],m[2]],P.yaw+m[3],P.pitch,62,RW/RH).VP,RW,RH,LP.fog.c,LP.fog.r,{clip:[fx,0,fz,-(fx*D[1]+fz*D[3])+.02],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
-  renderWorld(P.world,C.VP,RW,RH,fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1),portal:inBank||(inLib&&portBuf2),after:P.world==='taxi'?()=>snowDraw(C,t):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):(P.world==='mall'&&zone!=='mall')?()=>drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f):null});
+  renderWorld(P.world,C.VP,RW,RH,fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1),portal:inBank||(inLib&&portBuf2),after:P.world==='taxi'?()=>snowDraw(C,t):P.world==='lmall'?()=>walkDraw(C,t,MWALK,MWPATH):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):(P.world==='mall'&&zone!=='mall')?()=>drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f):null});
   requestAnimationFrame(frame);
 }
 // ---- which dreams have been walked in: only those show in level select

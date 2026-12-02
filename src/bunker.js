@@ -22,7 +22,9 @@ function plane(dir,y,x0,x1,z0,z1,tex,o,holes){const h=(holes||[]).find(q=>q[0]<x
   const R=holes.filter(q=>q!==h);plane(dir,y,x0,h[0],z0,z1,tex,o,R);plane(dir,y,h[2],x1,z0,z1,tex,o,R);plane(dir,y,h[0],h[2],z0,h[1],tex,o,R);plane(dir,y,h[0],h[2],h[3],z1,tex,o,R);}
 function slabCol(y0,y1,x0,x1,z0,z1,h){cols.push([x0,y0,z0,h[0],y1,z1],[h[2],y0,z0,x1,y1,z1],[h[0],y0,z0,h[2],y1,h[1]],[h[0],y0,h[3],h[2],y1,z1]);}
 function shaftWalls(h,y0,y1,tex){box(h[0]-.2,y0,h[1]-.2,h[0],y1,h[3]+.2,tex);box(h[2],y0,h[1]-.2,h[2]+.2,y1,h[3]+.2,tex);box(h[0],y0,h[1]-.2,h[2],y1,h[1],tex);box(h[0],y0,h[3],h[2],y1,h[3]+.2,tex);}
-const ladder=(x,z0,z1,y0,y1)=>face(0,1,x,z0,z1,y0,y1,'ladder',{fit:[0,0,1,(y1-y0)/.4],e:.5,cell:99});
+// a real ladder: two rails standing off the wall and round rungs between them
+var LADDER3=(x,dir,z0,z1,y0,y1,tex,o)=>{o=Object.assign({nc:1},o||{});const a=x+dir*.03,b=x+dir*.1,lo=Math.min(a,b),hi=Math.max(a,b);box(lo,y0,z0,hi,y1,z0+.06,tex,o);box(lo,y0,z1-.06,hi,y1,z1,tex,o);for(let y=y0+.25;y<y1-.05;y+=.3)box(lo+.015,y,z0+.06,hi-.015,y+.035,z1-.06,tex,o);};
+const ladder=(x,z0,z1,y0,y1)=>LADDER3(x,-1,z0,z1,y0,y1,'metal',{tint:[.55,.58,.62]});
 // lamps first
 [[2,1],[4,3],[6,5],[6,2],[9,1],[12,3],[11,5],[10,7],[12,9],[1,5],[3,7],[8,9],[1,9],[8,3]].forEach(c=>light(GX+3*c[0]+1.5,BF+2.25,GZ+3*c[1]+1.5,[.85,.62,.3],8));
 light(-3,BF+2.2,-3.5,[.5,.4,.22],5.5);light(46,BF+3.4,20.5,[1,.8,.46],10);light(49.2,BF+1,23.6,[.2,.5,.3],3.5);
