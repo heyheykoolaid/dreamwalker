@@ -2,6 +2,9 @@ import os
 HERE=os.path.dirname(os.path.abspath(__file__))
 SRC=lambda f:open(os.path.join(HERE,'src',f)).read()
 s=SRC('base.html')
+# the starting mall is rebuilt from mallx.js (three levels, the centre court and its tree, December)
+_ma=s.index("/* ---------------------------------------------------------------- the mall */");_mb=s.index("/* ---------------------------------------------------------------- the back hallway */")
+s=s[:_ma]+SRC('mallx.js')+"\n"+s[_mb:]
 def rep(a,b):
     global s
     assert s.count(a)==1,(a[:60],s.count(a)); s=s.replace(a,b)
@@ -107,7 +110,8 @@ rep("if(!o.nc){const c=[x0,y0,z0,x1,y1,z1];cols.push(c);if(DYN==='plat')platCols
 # thin things applied to a surface are always drawn as decals, never as a second surface a few mm away
 for x,y in [("{fit:SG(15),tint:[1.6,1.6,1.6]}","{layer:'d',fit:SG(15),tint:[1.6,1.6,1.6]}"),("{fit:SG(16),e:1.5}","{layer:'d',fit:SG(16),e:1.5}"),("{fit:SG(2),tint:[1.4,1.4,1.4]}","{layer:'d',fit:SG(2),tint:[1.4,1.4,1.4]}"),
   ("'white',{e:1.7,tint:[.88,.94,1]}","'white',{layer:'d',e:1.7,tint:[.88,.94,1]}"),("'skylight',{e:1,cell:4}","'skylight',{layer:'d',e:1,cell:4}"),("{e:1.8,tint:[.85,1,.85]}","{layer:'d',e:1.8,tint:[.85,1,.85]}"),("{e:1.1,tint:[.85,1,.85]}","{layer:'d',e:1.1,tint:[.85,1,.85]}"),
-  ("{fit:SG(19),tint:[1.2,1.15,1]}","{layer:'d',fit:SG(19),tint:[1.2,1.15,1]}"),("SG(18)[0]+.2,SG(18)[3]],tint:[1.1,1.05,.95]}","SG(18)[0]+.2,SG(18)[3]],layer:'d',tint:[1.1,1.05,.95]}"),("16.85,17.5,'clock',{fit:true}","16.85,17.5,'clock',{layer:'d',fit:true}")]: rep(x,y)
+  ("{fit:SG(19),tint:[1.2,1.15,1]}","{layer:'d',fit:SG(19),tint:[1.2,1.15,1]}"),("SG(18)[0]+.2,SG(18)[3]],tint:[1.1,1.05,.95]}","SG(18)[0]+.2,SG(18)[3]],layer:'d',tint:[1.1,1.05,.95]}"),("16.85,17.5,'clock',{fit:true}","16.85,17.5,'clock',{layer:'d',fit:true}")]:
+  if x in s: s=s.replace(x,y)
 # every flat face carries a small size-based priority in its fog slot (2 + fog + level/10): smaller surfaces win coplanar ties, so nothing flickers
 rep("const B=batch(tex,o.layer).d,tint=o.tint||W3,fog=o.nofog?0:1,","const B=batch(tex,o.layer).d,tint=o.tint||W3,fog=2+(o.nofog?0:1)+.1*Math.max(0,Math.min(4,Math.round(4-1.3*Math.log10(Math.max(1e-4,(a1-a0)*(b1-b0)))))),")
 rep("lights=[];\nlet cols=","lights=[];let gcCol=null,bdoorCol=null,tfloorCol=null;\nlet cols=")
