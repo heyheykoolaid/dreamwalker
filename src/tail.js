@@ -493,11 +493,12 @@ function mcStep(dt){if(paused||P.world!=='night')return;if(MC.st===0){if(Math.ab
   if(MC.st===1&&MC.t>1.1){MC.st=2;MC.t=0;HIDE.mcf=true;HIDE.msmk=false;burst(520,.4,.8,.28);burst(260,.6,1.2,.1,'lowpass');}
   if(MC.st===2){const k=Math.min(1,MC.t/3.2);dynOff.msmk[1]=k*.55;dynOff.msmk[0]=Math.sin(MC.t*2.3)*.05*k;dynFade.msmk=1-k;if(k>=1){MC.st=3;HIDE.msmk=true;delete dynFade.msmk;}}}
 // ---- the first time the bank door opens: someone in the middle of the hall walks through the counter into the vault
-const BG={st:0,t:0,p:[26,15,30.5],a:0},bgArr=new Float32Array(54),bgBuf=gl.createBuffer();
+const BG={st:0,t:0,p:[27,15,32],a:0},bgArr=new Float32Array(54),bgBuf=gl.createBuffer();
 function bgStep(dt){if(BG.armed&&!BG.st&&P.world==='mall'&&(zone==='bank'||P.x<36.5)&&P.y>14){BG.armed=0;BG.st=1;BG.t=0;}if(!BG.st||paused)return;BG.t+=dt;const T=BG.t;
   if(T<.05&&!BG.s){BG.s=1;burst(700,.5,2.2,.07);burst(110,.7,3,.18,'lowpass');}
-  BG.a=T<1.4?T/1.4:T>7.9?Math.max(0,1-(T-7.9)/1):1;const k=Math.max(0,Math.min(1,(T-2)/6));const e=k*k*(3-2*k);BG.p[0]=26-4.9*e;BG.p[2]=30.5+(40.25-30.5)*e;
-  if(T>9){BG.st=0;BG.s=0;}}
+  const k=Math.max(0,Math.min(1,(T-2)/7)),e=k*k*(3-2*k),A=[27,32],B=[21.1,34.8],Cc=[21.1,41.8],l1=Math.hypot(B[0]-A[0],B[1]-A[1]),l2=Cc[1]-B[1],d=e*(l1+l2);if(d<l1){BG.p[0]=A[0]+(B[0]-A[0])*d/l1;BG.p[2]=A[1]+(B[1]-A[1])*d/l1;}else{BG.p[0]=B[0];BG.p[2]=B[1]+(d-l1);}
+  BG.a=T<1.4?T/1.4:T>9?Math.max(0,1-(T-9)/.8):1;
+  if(T>9.8){BG.st=0;BG.s=0;}}
 function bgDraw(C,t){const R=C.R,hw=.5,h=2,c=.6*BG.a,x=BG.p[0],y=BG.p[1]+.02,z=BG.p[2];let o=0;
   [[-1,0,0,1],[1,0,1,1],[1,1,1,0],[-1,0,0,1],[1,1,1,0],[-1,1,0,0]].forEach(v=>{bgArr[o++]=x+R[0]*hw*v[0];bgArr[o++]=y+h*v[1];bgArr[o++]=z+R[2]*hw*v[0];bgArr[o++]=.5+v[2]*.5;bgArr[o++]=v[3];bgArr[o++]=c*.85;bgArr[o++]=c*.92;bgArr[o++]=c*1.15;bgArr[o++]=.35;});
   gl.uniform3f(U.uOff,0,0,0);gl.uniform1f(U.uYaw,0);gl.bindBuffer(gl.ARRAY_BUFFER,bgBuf);gl.bufferData(gl.ARRAY_BUFFER,bgArr,gl.DYNAMIC_DRAW);bind();gl.bindTexture(gl.TEXTURE_2D,TEX.passer.t);gl.drawArrays(gl.TRIANGLES,0,6);}
