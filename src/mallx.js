@@ -3,7 +3,18 @@
 // the old back door to the bank stays where it always was: third level, south wall, x 50..51.4
 ZONE='mall';AMB=[.13,.145,.15];
 var motesM=[];
-(()=>{
+((_C,_L,_box,_face,_poly,_rod,_rail)=>{
+// the whole mall is laid out in its own frame and shifted into place: up one floor and along, so its second-floor
+// back door lands on the old corridor (world x 50..51.4, y 10) that climbs to the bank
+const DX=48,DY=5,G={box:_box,face:_face,poly:_poly,rod:_rod,rail:_rail};
+const cols={push:(...a)=>_C.push(...a.map(q=>[q[0]+DX,q[1]+DY,q[2],q[3]+DX,q[4]+DY,q[5]])),some:f=>_C.some(f)};
+const light=(x,y,z,c,r,zn)=>_L(x+DX,y+DY,z,c,r,zn);
+const box=(x0,y0,z0,x1,y1,z1,...r)=>G.box(x0+DX,y0+DY,z0,x1+DX,y1+DY,z1,...r);
+const face=(ax,dir,c,a0,a1,b0,b1,...r)=>ax===0?G.face(0,dir,c+DX,a0,a1,b0+DY,b1+DY,...r):ax===1?G.face(1,dir,c+DY,a0+DX,a1+DX,b0,b1,...r):G.face(2,dir,c,a0+DX,a1+DX,b0+DY,b1+DY,...r);
+const T3=p=>[p[0]+DX,p[1]+DY,p[2]];
+const poly=(pts,...r)=>G.poly(pts.map(T3),...r);
+const rod=(p0,p1,...r)=>G.rod(T3(p0),T3(p1),...r);
+const rail=(ax,c,a0,a1,y,gaps=[])=>ax===2?G.rail(2,c,a0+DX,a1+DX,y+DY,gaps.map(g=>[g[0]+DX,g[1]+DX])):G.rail(0,c+DX,a0,a1,y+DY,gaps);
 const XW=-16,XE=80,CX=32,CZ=3;
 // ---- textures
 mk('mtile',64,64,(x,w,h)=>{fill(x,w,h,'#b9b6aa');x.fillStyle='#aeab9f';x.fillRect(0,0,32,32);x.fillRect(32,32,32,32);grain(x,w,h,500,.14);
@@ -57,7 +68,7 @@ const FLU=[.36,.43,.37],fixtures=[];
 [[-6,4.4,2.5],[10,4.4,21.5],[18,4.4,2.5],[50,4.4,2.5],[66,4.4,21.5],[-12,9.4,12],[4,9.4,21.5],[46,9.4,2.5],[60,9.4,21.5],[24.5,9.4,-8],[39.5,4.4,-8],[74,14.4,21.5],[-4,14.4,2.5],[30,14.4,-15.5]].forEach((p,i)=>{light(p[0],p[1],p[2],FLU,10);fixtures.push(p);});
 [[4,13.5,12],[20,13.5,12],[48,13.5,12],[66,13.5,12]].forEach(p=>light(p[0],p[1],p[2],[.13,.16,.19],26));
 light(CX,4.5,CZ+5,[1.15,.55,.25],16);light(CX,7.5,CZ+6,[.7,.35,.2],10);light(CX,10,CZ+3,[.75,.3,.22],13);light(CX-5,1.6,CZ+6,[.62,.12,.1],7);light(CX+5,1.6,CZ+6,[.12,.5,.2],7);light(CX,1.5,CZ-5,[.5,.35,.1],8);
-light(XW+2,2.4,12,[.22,.27,.4],9);light(50.7,12.5,23.2,[.12,.55,.25],6);light(XE-2,2.4,12,[.25,.2,.15],8);
+light(XW+2,2.4,12,[.22,.27,.4],9);light(2.7,7.5,23.2,[.12,.55,.25],6);light(XE-2,2.4,12,[.25,.2,.15],8);
 
 // ---- floor, ceiling, outer walls
 box(XW,-.5,0,XE,0,24,{s:'concrete',t:'mtile'});box(22,-.5,-18,42,0,0,{s:'concrete',t:'mtile'});
@@ -66,10 +77,10 @@ face(1,-1,14.97,26,38,-14,-1,'skylight',{layer:'d',e:1,cell:4});[[0,14],[16,24],
 cols.push([XW,15,-18,XE,16,25]);
 // walls (colliders; faces come with the shopfronts)
 cols.push([XW,0,-1,22,15,0],[42,0,-1,XE,15,0],[22,0,-19,42,15,-18],[21,0,-18,22,15,0],[42,0,-18,43,15,0],[XW-1,0,-1,XW,15,25],[XE,0,-1,XE+1,15,25]);
-cols.push([XW,0,24,XE,10,25],[XW,10,24,50,15,25],[51.4,10,24,XE,15,25],[50,12.2,24,51.4,15,25]);
+cols.push([XW,0,24,XE,5,25],[XW,5,24,2,15,25],[3.4,5,24,XE,15,25],[2,7.2,24,3.4,15,25]);
 {const BK={e:1,tint:[.03,.04,.05],cell:99};
  face(2,1,-.6,XW,22,-.5,15.6,'white',BK);face(2,1,-.6,42,XE,-.5,15.6,'white',BK);face(2,1,-18.6,22,42,-.5,15.6,'white',BK);face(0,1,21.4,-18,0,-.5,15.6,'white',BK);face(0,-1,42.6,-18,0,-.5,15.6,'white',BK);
- face(0,1,XW-.6,0,24,-.5,15.6,'white',BK);face(0,-1,XE+.6,0,24,-.5,15.6,'white',BK);face(2,-1,24.6,XW,50,-.5,15.6,'white',BK);face(2,-1,24.6,51.4,XE,-.5,15.6,'white',BK);face(2,-1,24.62,49.9,51.5,12.2,15.6,'white',BK);face(2,-1,24.62,49.9,51.5,-.5,10,'white',BK);
+ face(0,1,XW-.6,0,24,-.5,15.6,'white',BK);face(0,-1,XE+.6,0,24,-.5,15.6,'white',BK);face(2,-1,24.6,XW,2,-.5,15.6,'white',BK);face(2,-1,24.6,3.4,XE,-.5,15.6,'white',BK);face(2,-1,24.62,1.9,3.5,7.2,15.6,'white',BK);face(2,-1,24.62,1.9,3.5,-.5,5,'white',BK);
  face(1,-1,15.6,XW,XE,0,24.3,'white',BK);face(1,-1,15.6,22,42,-18,0,'white',BK);}
 
 // ---- shopfronts: a run of units along one wall, on one level
@@ -78,8 +89,8 @@ function front(ax,c,dir,a0,a1,y0,n,kinds){const uw=(a1-a0)/n,dz=dir*.18;
   face(ax,dir,c,a0,a1,y0+4.6,y0+5,'plaster');
   for(let u=0;u<n;u++){const p0=a0+u*uw,pa=p0+.6,pb=p0+uw,k=kinds?kinds[u]:(rnd()<.55?'dark':rnd()<.6?'shut':'lit');
     if(ax===2)box(p0,y0,Math.min(c,c+dz),p0+.6,y0+4.6,Math.max(c,c+dz),'plaster',{nc:1});else box(Math.min(c,c+dz),y0,p0,Math.max(c,c+dz),y0+4.6,p0+.6,'plaster',{nc:1});
-    if(k==='door'){face(ax,dir,c,pa,50,y0,y0+4.6,'plaster');face(ax,dir,c,51.4,pb,y0,y0+4.6,'plaster');face(ax,dir,c,50,51.4,y0+2.2,y0+4.6,'plaster');
-      face(ax,dir,c,51.7,52.9,y0+1.35,y0+1.62,'xsigns',{layer:'d',fit:XS(15),tint:[1.5,1.5,1.5]});face(ax,dir,c,50.25,51.15,y0+2.36,y0+2.64,'xsigns',{layer:'d',fit:XS(19),e:1.5});continue;}
+    if(k==='door'){const d0=p0+2,d1=p0+3.4;face(ax,dir,c,pa,d0,y0,y0+4.6,'plaster');face(ax,dir,c,d1,pb,y0,y0+4.6,'plaster');face(ax,dir,c,d0,d1,y0+2.2,y0+4.6,'plaster');
+      face(ax,dir,c,d1+.3,d1+1.5,y0+1.35,y0+1.62,'xsigns',{layer:'d',fit:XS(15),tint:[1.5,1.5,1.5]});face(ax,dir,c,d0+.25,d1-.25,y0+2.36,y0+2.64,'xsigns',{layer:'d',fit:XS(19),e:1.5});continue;}
     if(k==='entr'){for(let z=pa;z<pb-.01;z+=(pb-pa)/4)face(ax,dir,c,z,z+(pb-pa)/4,y0,y0+3.2,'entrance',{fit:true,e:.9,cell:4});face(ax,dir,c,pa,pb,y0+3.2,y0+4.6,'plaster');continue;}
     if(k==='anchor'){face(ax,dir,c,pa,pb,y0,y0+3.2,'shutter',{tint:[.75,.75,.78]});face(ax,dir,c,pa,pb,y0+3.2,y0+4.6,'xsigns',{fit:XS(18),cell:99});continue;}
     if(k==='plain'){face(ax,dir,c,pa,pb,y0,y0+4.6,'plaster');continue;}
@@ -92,7 +103,7 @@ function front(ax,c,dir,a0,a1,y0,n,kinds){const uw=(a1-a0)/n,dz=dir*.18;
 for(let f=0;f<3;f++){const y0=f*5;
   front(2,0,1,XW,22,y0,5,f===0?['dark','lit','dark','shut','dark']:null);
   front(2,0,1,42,XE,y0,5,f===0?['dark','shut','lit','dark','dark']:null);
-  front(2,24,-1,XW,XE,y0,12,f===2?['dark','shut','dark','plain','dark','dark','shut','dark','door','dark','shut','dark']:f===0?['dark','dark','lit','dark','shut','dark','dark','lit','dark','dark','shut','dark']:null);
+  front(2,24,-1,XW,XE,y0,12,f===1?['dark','shut','door','plain','dark','dark','shut','dark','dark','dark','shut','dark']:f===0?['dark','dark','lit','dark','shut','dark','dark','lit','dark','dark','shut','dark']:null);
   front(2,-18,1,22,42,y0,2,f===0?['lit','lit']:f===1?['lit','dark']:null);
   front(0,22,1,-18,0,y0,2,f===0?['dark','lit']:null);front(0,42,-1,-18,0,y0,2,f===0?['lit','dark']:null);
   front(0,XW,1,0,24,y0,1,[f===0?'entr':'plain']);front(0,XE,-1,0,24,y0,1,[f===0?'anchor':'plain']);}
@@ -107,17 +118,16 @@ function railX(ax,c,a0,a1,y,gaps=[]){rail(ax,c,a0,a1,y,gaps);RAILS.push([ax,c,a0
   segs.forEach(([a,b])=>{if(b-a<.3)return;const n=Math.max(1,Math.round((b-a)/3.2));for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;if(ax===2)box(t-.07,y,c-.09,t+.07,y+1.1,c+.09,'white',{tint:[.42,.44,.48],nc:1});else box(c-.09,y,t-.07,c+.09,y+1.1,t+.07,'white',{tint:[.42,.44,.48],nc:1});}});}
 for(let f=1;f<3;f++){const y=f*5,brA=f===1?[8,14]:[-6,0],brB=f===1?[50,56]:[64,70];
   slab(XW,XE,19,24.3,y);slab(XW,27,0,5,y);slab(37,XE,0,5,y);slab(22,27,-18,0,y);slab(37,42,-18,0,y);slab(27,37,-18,-13,y);slab(XW,-11,5,19,y);slab(75,XE,5,19,y);
-  slab(brA[0],brA[1],5,19,y);slab(brB[0],brB[1],5,19,y);
-  railX(2,19,-11,75,y,[brA,brB]);railX(2,5,-11,27,y,[brA]);railX(2,5,37,75,y,[brB]);railX(0,-11,5,19,y);railX(0,75,5,19,y);
+  const BR=f===1?[brA,brB]:[];BR.forEach(b=>slab(b[0],b[1],5,19,y));
+  railX(2,19,-11,75,y,BR);railX(2,5,-11,27,y,f===1?[brA]:[]);railX(2,5,37,75,y,f===1?[brB]:[]);railX(0,-11,5,19,y);railX(0,75,5,19,y);
   railX(0,27,-13,5,y);railX(0,37,-13,5,y);railX(2,-13,27,37,y);
-  if(f===1){railX(0,8,5,19,y,[[9,11],[13,15]]);railX(0,14,5,19,y);railX(0,50,5,19,y);railX(0,56,5,19,y,[[9,11],[13,15]]);}
-  else{railX(0,-6,5,19,y);railX(0,0,5,19,y,[[13,15]]);railX(0,64,5,19,y,[[9,11]]);railX(0,70,5,19,y);}}
+  if(f===1){railX(0,8,5,19,y,[[9,11]]);railX(0,14,5,19,y);railX(0,50,5,19,y);railX(0,56,5,19,y,[[13,15]]);}}
 // escalators: dir +1 climbs toward +x, -1 toward -x
 function escX(x0,y0,z0,dir){for(let i=0;i<20;i++){const xa=x0+dir*i*.4,xb=xa+dir*.4,lo=Math.min(xa,xb),hi=Math.max(xa,xb),top=y0+(i+1)*.25,bot=Math.max(y0,top-.7);
   box(lo,bot,z0+.2,hi,top,z0+1.8,{s:'metal',t:'tread'});box(lo,bot,z0,hi,top+.95,z0+.2,'metal',{tint:[.75,.8,.86]});box(lo,bot,z0+1.8,hi,top+.95,z0+2,'metal',{tint:[.75,.8,.86]});}
   // garland along both handrails
   [z0+.1,z0+1.9].forEach(z=>{for(let i=0;i<4;i++){const a=x0+dir*i*2,b=x0+dir*(i+1)*2,ya=y0+i*1.25+1.05,yb=y0+(i+1)*1.25+1.05,m=[(a+b)/2,(ya+yb)/2-.28,z];rod([a,ya,z],m,.09,'xgarland',{tint:[.8,.9,.8]});rod(m,[b,yb,z],.09,'xgarland',{tint:[.8,.9,.8]});}});}
-escX(0,0,9,1);escX(8,5,13,-1);escX(64,0,13,-1);escX(56,5,9,1);
+escX(0,0,9,1);escX(64,0,13,-1);
 
 // ---- fluorescent panels (some of them flicker), skylight trim
 fixtures.forEach((p,i)=>{if(i%4===1)DYN='mflk';face(1,-1,p[1]+.18,p[0]-.8,p[0]+.8,p[2]-.16,p[2]+.16,'white',{e:1.6,tint:[.86,.98,.92]});DYN='';});
@@ -186,7 +196,7 @@ deer(CX-3.6,CZ+3.1,0,[1,.95,.9]);deer(CX+3.7,CZ+2.6,1,[.95,.9,.85]);
 const table=(x,z)=>{box(x-1,.85,z-.5,x+1,.92,z+.5,'wooddark',{nc:1});[[-.9,-.4],[.84,-.4],[-.9,.34],[.84,.34]].forEach(l=>box(x+l[0],0,z+l[1],x+l[0]+.06,.85,z+l[1]+.06,'metal',{nc:1}));box(x-.95,.92,z-.45,x+.95,.93,z+.45,'white',{nc:1,tint:[.75,.12,.12]});cols.push([x-1,0,z-.5,x+1,.93,z+.5]);};
 table(CX-9.5,-9);table(CX+9.5,-9);table(CX-9,15.5);
 
-const solidAt=(x,y,z)=>cols.some(q=>x>q[0]&&x<q[3]&&y>q[1]&&y<q[4]&&z>q[2]&&z<q[5]);
+const solidAt=(x,y,z)=>{x+=DX;y+=DY;return cols.some(q=>x>q[0]&&x<q[3]&&y>q[1]&&y<q[4]&&z>q[2]&&z<q[5]);};
 const sideOpen=(ax,c,m,y)=>{const t=d=>ax===2?solidAt(m,y-.2,c+d):solidAt(c+d,y-.2,m);return t(.6)&&!t(-.6)?-1:1;};
 // ---- garland and tinsel draped along the upper rails, light strings along the gallery edges
 RAILS.forEach(([ax,c,a0,a1,y,gaps])=>{let cur=a0;const segs=[];gaps.slice().sort((p,q)=>p[0]-q[0]).forEach(g=>{segs.push([cur,g[0]]);cur=g[1];});segs.push([cur,a1]);
@@ -220,5 +230,5 @@ function cutout(x,z,dir,ax,tex,h){const w=h*.8,lean=.18;if(ax===2){poly([[x-w/2,
 cutout(-0.3,1.2,1,2,'cutdeer',1.5);cutout(16.3,1.2,1,2,'cutsnow',1.4);cutout(55.7,22.8,-1,2,'cutcane',1.5);cutout(63.7,1.2,1,2,'cutsnow',1.3);cutout(23.2,-9,1,0,'cutdeer',1.5);cutout(40.8,-14,-1,0,'cutcane',1.4);cutout(7.7,22.8,-1,2,'cutdeer',1.4);
 cutout(31.7,1.2+5,1,2,'cutsnow',1.2);
 // motes and drifting flecks in the court's light (drawn by the frame loop)
-for(let i=0;i<160;i++)motesM.push({x:26+rnd()*12,y:1+rnd()*13,z:-12+rnd()*22,ph:rnd()*6.28,s:.018+rnd()*.03});
-})();
+for(let i=0;i<160;i++)motesM.push({x:26+DX+rnd()*12,y:1+DY+rnd()*13,z:-12+rnd()*22,ph:rnd()*6.28,s:.018+rnd()*.03});
+})(cols,light,box,face,poly,rod,rail);
