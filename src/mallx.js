@@ -2,7 +2,7 @@
 // three levels, a long concourse and a tall centre court, December, after closing.
 // the old back door to the bank stays where it always was: third level, south wall, x 50..51.4
 ZONE='mall';AMB=[.13,.145,.15];
-var motesM=[];
+var motesM=[],WDC=[0,0,0,0,0,0];
 ((_C,_L,_box,_face,_poly,_rod,_rail)=>{
 // the whole mall is laid out in its own frame and shifted into place: up one floor and along, so its second-floor
 // back door lands on the old corridor (world x 50..51.4, y 10) that climbs to the bank
@@ -45,6 +45,13 @@ const tfDraw=(lid,look,mo)=>(x,w,h)=>{x.clearRect(0,0,w,h);
   x.fillStyle='#c4404a';x.beginPath();x.ellipse(64,80+dr,10+dr*.3,4,0,0,7);x.fill();
   x.fillStyle='#7a4a2a';x.beginPath();x.ellipse(64,52,6,5,0,0,7);x.fill();};
 for(let k=0;k<18;k++)mk('tf'+k,128,96,tfDraw(k/6|0,(k/2|0)%3-1,k%2),{clamp:1});
+// two laughing poses: eyes squeezed into happy arcs, cheeks up, mouth open (a little, then wide)
+[0,1].forEach(o=>mk('tf'+(18+o),128,96,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#1a120c';x.lineWidth=5;x.lineCap='round';
+  [40,88].forEach(cx=>{x.beginPath();x.arc(cx,40,13,Math.PI*1.1,Math.PI*1.9);x.stroke();x.fillStyle='#3a5a2e';x.fillRect(cx-16,18,32,6);});
+  x.fillStyle='rgba(240,110,135,.95)';x.beginPath();x.ellipse(20,56,12,9,0,0,7);x.fill();x.beginPath();x.ellipse(108,56,12,9,0,0,7);x.fill();
+  const dr=o?16:7;x.fillStyle='#3a0d10';x.beginPath();x.moveTo(28,58);x.quadraticCurveTo(64,100+dr,100,58);x.quadraticCurveTo(64,70,28,58);x.fill();
+  x.fillStyle='#efe6d2';x.beginPath();x.moveTo(34,61);x.quadraticCurveTo(64,72,94,61);x.quadraticCurveTo(64,67,34,61);x.fill();
+  x.fillStyle='#c4404a';x.beginPath();x.ellipse(64,78+dr*.7,13,5,0,0,7);x.fill();x.fillStyle='#7a4a2a';x.beginPath();x.ellipse(64,49,6,5,0,0,7);x.fill();},{clamp:1}));
 const cut=(name,fn)=>mk(name,64,64,(x,w,h)=>{x.clearRect(0,0,w,h);fn(x);},{clamp:1});
 cut('cutdeer',x=>{x.fillStyle='#8a5a32';x.fillRect(14,26,30,14);x.fillRect(16,40,4,20);x.fillRect(38,40,4,20);x.fillRect(40,12,8,18);x.fillRect(44,8,12,10);x.fillStyle='#c0282d';x.fillRect(54,11,4,4);
   x.strokeStyle='#5a3a1e';x.lineWidth=2;x.beginPath();x.moveTo(46,8);x.lineTo(42,1);x.moveTo(44,4);x.lineTo(38,3);x.moveTo(52,8);x.lineTo(56,1);x.stroke();x.fillStyle='rgba(0,0,0,.25)';x.fillRect(14,38,30,2);});
@@ -72,7 +79,8 @@ const FLU=[.36,.43,.37],fixtures=[];
 [[-6,4.4,2.5],[10,4.4,21.5],[18,4.4,2.5],[50,4.4,2.5],[66,4.4,21.5],[-12,9.4,12],[4,9.4,21.5],[46,9.4,2.5],[60,9.4,21.5],[24.5,9.4,-8],[39.5,4.4,-8],[74,14.4,21.5],[-4,14.4,2.5],[30,14.4,-15.5]].forEach((p,i)=>{light(p[0],p[1],p[2],FLU,10);fixtures.push(p);});
 [[4,13.5,12],[20,13.5,12],[48,13.5,12],[66,13.5,12]].forEach(p=>light(p[0],p[1],p[2],[.13,.16,.19],26));
 light(CX,4.5,CZ+5,[1.15,.55,.25],16);light(CX,7.5,CZ+6,[.7,.35,.2],10);light(CX,10,CZ+3,[.75,.3,.22],13);light(CX-5,1.6,CZ+6,[.62,.12,.1],7);light(CX+5,1.6,CZ+6,[.12,.5,.2],7);light(CX,1.5,CZ-5,[.5,.35,.1],8);
-light(XW+2,2.4,12,[.22,.27,.4],9);light(2.7,7.5,23.2,[.12,.55,.25],6);light(XE-2,2.4,12,[.25,.2,.15],8);
+light(XW+2,2.4,12,[.22,.27,.4],9);light(2.7,7.5,23.2,[.12,.55,.25],6);
+DYN='bkdr';box(2,5,23.84,3.4,7.2,23.96,'metal',{nc:1,tint:[.62,.6,.56]});box(3.05,5.95,23.78,3.25,6.05,23.84,'metal',{nc:1,tint:[.9,.85,.6]});DYN='';WDC[0]=2+DX;WDC[1]=5+DY;WDC[2]=23.7;WDC[3]=3.4+DX;WDC[4]=7.2+DY;WDC[5]=24.3;_C.push(WDC);light(XE-2,2.4,12,[.25,.2,.15],8);
 
 // ---- floor, ceiling, outer walls
 box(XW,-.5,0,XE,0,24,{s:'concrete',t:'mtile'});box(22,-.5,-18,42,0,0,{s:'concrete',t:'mtile'});
@@ -137,7 +145,7 @@ escX(0,0,9,1);escX(64,0,13,-1);
 fixtures.forEach((p,i)=>{if(i%4===1)DYN='mflk';face(1,-1,p[1]+.18,p[0]-.8,p[0]+.8,p[2]-.16,p[2]+.16,'white',{e:1.6,tint:[.86,.98,.92]});DYN='';});
 [[-2,9],[-2,15],[20,15],[44,9],[60,15],[70,9],[24.5,-12],[39.5,-4]].forEach(([x,z])=>[4.58,9.58].forEach(y=>face(1,-1,y,x-.8,x+.8,z-.16,z+.16,'white',{e:1.25,tint:[.8,.92,.86]})));
 // reflections in the floor: soft sheens under the lights
-const sheen=(x,y,z,r,c)=>face(1,1,y+.025,x-r,x+r,z-r,z+r,'sheen',{layer:'add',fit:true,e:1,tint:c,cell:99});
+const sheen=(x,y,z,r,c)=>face(1,1,y+.012,x-r,x+r,z-r,z+r,'sheen',{layer:'add',fit:true,e:1,tint:c,cell:99});
 fixtures.forEach(p=>{const fy=p[1]<5?0:p[1]<10?5:p[1]<15?10:0;if(p[1]<14)sheen(p[0],fy,p[2],1.6,[.22,.27,.24]);});
 [[-8,12],[14,12],[50,12],[70,12],[32,-8]].forEach(([x,z])=>sheen(x,0,z,3.2,[.1,.13,.15]));
 [[CX-4.5,CZ+9,[.5,.12,.08]],[CX+4.5,CZ+9.5,[.12,.4,.15]],[CX,CZ+12,[.45,.32,.12]],[CX-8,CZ+3,[.35,.2,.08]],[CX+8,CZ+3,[.12,.18,.4]],[CX,CZ-8,[.4,.12,.1]]].forEach(([x,z,c])=>sheen(x,0,z,2.4,c));
@@ -164,7 +172,7 @@ TIERS.forEach((t,k)=>{const sh=1.2+k*.06;
   const B=[];for(let i=TN-1;i>=0;i--)B.push(ring(t[2],t[0],i));poly(B,'xneedle',{n:[0,-1,0],tint:[.55,.6,.55]});
   if(k===4){const T=[];for(let i=0;i<TN;i++)T.push(ring(t[3],t[1],i));poly(T,'xneedle',{n:[0,1,0]});}});
 // the face, laid over the four front facets of the second tier (facing the corridor)
-{const t=TIERS[1],y0=3.75,y1=6.45;for(let k=0;k<18;k++){DYN='tf'+k;
+{const t=TIERS[1],y0=3.75,y1=6.45;for(let k=0;k<20;k++){DYN='tf'+k;
  for(let j=0;j<3;j++){const i=3+j;const ra=tierR(t,y0)+.05,rb=tierR(t,y1)+.05;
    const a=ring(ra,y0,i+1),b=ring(ra,y0,i),c=ring(rb,y1,i),d=ring(rb,y1,i+1);poly([a,b,c,d],'tf'+k,{layer:'d',uvs:[[1-(j+1)/3,1],[1-j/3,1],[1-j/3,0],[1-(j+1)/3,0]],n:[0,.3,1],e:.95});}}DYN='';}
 // ornaments: chunky low-poly balls
@@ -184,7 +192,7 @@ for(let i=0;i<150;i++){const y=1.3+i*.075,t=TIERS.find(t=>y>=t[0]&&y<=t[1]-.1);i
 // tree colliders: a rough cylinder
 {const r=4.3,k=r*.92,m=r*.38,g=r*.66;cols.push([CX-k,.45,CZ-m,CX+k,12,CZ+m],[CX-m,.45,CZ-k,CX+m,12,CZ+k],[CX-g,.45,CZ-g,CX+g,12,CZ+g]);}
 // the runner leading up to it from the corridor
-face(1,1,.02,CX-1.4,CX+1.4,CZ+6.2,18.4,'xcarpet',{layer:'d',fit:[0,0,1,6],cell:99});
+face(1,1,.03,CX-1.4,CX+1.4,CZ+6.2,18.4,'xcarpet',{layer:'d',fit:[0,0,1,6],cell:1.2});
 // little figures around the base: a reindeer, a bear, a moose
 function deer(x,z,ry,tn){const B=(a,b,c,d,e,f,t)=>{const p=ry?[z-c,b,x+a,z-f,e,x+d]:[x+a,b,z+c,x+d,e,z+f];box(Math.min(p[0],p[3]),p[1],Math.min(p[2],p[5]),Math.max(p[0],p[3]),p[4],Math.max(p[2],p[5]),t,{nc:1,tint:tn});};
   if(ry){B(-.5,1.55,-.18,.5,1.95,.18,'cardboard');}else B(-.5,1.55,-.18,.5,1.95,.18,'cardboard');
