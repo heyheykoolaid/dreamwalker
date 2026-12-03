@@ -360,11 +360,11 @@ const TFC={w:0,mo:0,mt:0,ph:0,pt:0,bl:0};
 // first visit: the back door to the bank is shut until you stand before the tree and tell it what you want
 const WD={st:0,t:0,lock:false,pose:-1,mo:0,mt:0,talk:0,lt:-1},IL={armed:false,t:0,last:-1},WG={st:0,pts:null,s:0,L:0};
 const wdOpen=()=>KS.wd||FREE,onRug=()=>P.world==='mall'&&P.y<6.5&&Math.hypot(P.x-80,P.z-13.8)<1.1;
-let TV=null;function tvInit(){if(TV||!AC||!master)return TV;const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
+let TV=null,TVon=false;function tvInit(){if(TV||!AC||!master)return TV;const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
   o1.type='sawtooth';o2.type='sawtooth';o1.frequency.value=50;o2.frequency.value=51;f.type='bandpass';f.frequency.value=300;f.Q.value=1.4;lp.type='lowpass';lp.frequency.value=700;g.gain.value=0;
   o1.connect(f);o2.connect(f);f.connect(lp);lp.connect(g);g.connect(master);o1.start();o2.start();TV={o1,o2,f,g};return TV;}
 // one syllable of the tree's low grumbly murmur (on=true when the lip drops), loudness by distance
-function tvSyl(on,d){const v=tvInit();if(!v||AC.state!=='running')return;const t=AC.currentTime,L=.42*Math.max(0,1-d/22);
+function tvSyl(on,d){const v=tvInit();TVon=!!on;if(!v||AC.state!=='running')return;const t=AC.currentTime,L=.42*Math.max(0,1-d/22);
   v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(on?L:0,t,on?.025:.04);
   if(on){const p=44+Math.random()*14;v.o1.frequency.setTargetAtTime(p,t,.04);v.o2.frequency.setTargetAtTime(p*1.02,t,.04);v.f.frequency.setTargetAtTime(220+Math.random()*220,t,.05);}}
 function tvLaugh(d,big){const v=tvInit();if(!v||AC.state!=='running')return;const t=AC.currentTime,L=(big?.6:.5)*Math.max(.3,1-d/22);v.g.gain.cancelScheduledValues(t);
@@ -375,7 +375,7 @@ function wdTalk(dt,d){if(WD.talk>0){WD.talk-=dt;WD.mt-=dt;if(WD.mt<0){WD.mo=!WD.
 const ILINES=['"glad they got rid of all the ash trays around here, yuck."','"have you been to san francisco?"','"... ohhh, how the year was 1988, i wish i was in the foodcourt now."'];
 function lightsOn(){[0,90,260,420,700].forEach((d,i)=>setTimeout(()=>{burst(2600+i*300,12,.03,.12);burst(120,4,.25,.05,'bandpass');},d));}
 function wdStep(dt,t){const open=wdOpen();
-  if(WD.lt>=0&&WD.lt<1.4){WD.lt+=dt;dynFade.l2=Math.random()<.45?.2:1.35;}else dynFade.l2=open&&!(WD.st>=1&&WD.st<8)?1.35:.2;dynFade.l3=.03;
+  if(WD.lt>=0&&WD.lt<1.4){WD.lt+=dt;dynFade.l2=Math.random()<.45?.2:1.75;}else dynFade.l2=open&&!(WD.st>=1&&WD.st<8)?1.75:.2;dynFade.l3=.5;
   // later visits: step onto the middle of the rug and he wakes and says one thing
   if(open&&(WD.st===0||WD.st===9)&&!paused){if(!onRug()){IL.armed=true;IL.t=0;}else if(IL.armed){IL.t+=dt;if(IL.t>1.8){IL.armed=false;let k;do{k=Math.random()*ILINES.length|0;}while(k===IL.last&&ILINES.length>1);IL.last=k;caption(ILINES[k]);WD.talk=Math.min(3.6,Math.max(1.4,ILINES[k].length*.045));}}
     if(WD.talk>0)WD.pose=2+wdTalk(dt);}if(!(WD.st>=7&&WD.st<9)){HIDE.bkdr=open;WDC[1]=open?-999:10;WDC[4]=open?-998:12.2;}
@@ -398,7 +398,7 @@ function wgStep(dt){if(WG.st===0){if(!KS.wd||KS.wg||FREE||WD.lock||paused||P.y<9
   if(WG.st!==1)return;if(P.world!=='mall'){WG.st=2;APP.ck=0;APP.on=0;return;}if(paused)return;WG.s+=dt*1.25;let r=WG.s,i=1;
   for(;i<WG.pts.length;i++){const sl=Math.hypot(WG.pts[i][0]-WG.pts[i-1][0],WG.pts[i][1]-WG.pts[i-1][1]);if(r<=sl){const k=r/sl;APP.p=[WG.pts[i-1][0]+(WG.pts[i][0]-WG.pts[i-1][0])*k,10,WG.pts[i-1][1]+(WG.pts[i][1]-WG.pts[i-1][1])*k];break;}r-=sl;}
   const f=WG.s/WG.L;APP.a=Math.min(1,WG.s/.9)*Math.max(0,Math.min(1,(.6-f)/.15));if(f>=.6){WG.st=2;APP.ck=0;APP.on=0;}}
-function tfStep(dt,t){wdStep(dt,t);wgStep(dt);const d=Math.hypot(P.x-80,P.z-6.3),near=onRug()&&wdOpen();
+function tfStep(dt,t){wdStep(dt,t);wgStep(dt);if(TVon&&(WD.talk<=0||paused)&&!TFC.mo){tvSyl(false,0);WD.mo=0;}const d=Math.hypot(P.x-80,P.z-6.3),near=onRug()&&wdOpen();
   TFC.w=Math.max(0,Math.min(1,TFC.w+(near?dt/1.2:-dt/2.5)));
   let lid=TFC.w>.85?0:TFC.w>.35?1:2;
   if(TFC.w>.85){TFC.bl-=dt;if(TFC.bl<0){if(TFC.bl<-.14)TFC.bl=2.5+Math.random()*3.5;else lid=2;}}
@@ -533,14 +533,14 @@ function frame(tms){
   if(zone==='b2'||(P.world==='lake'&&PL.dir)){camI=(camI+1)%cams.length;feed(camI);
     for(let i=0;i<staticPix.length;i+=4){const v=tvOn?Math.random()*255|0:9;staticPix[i]=staticPix[i+1]=staticPix[i+2]=v;staticPix[i+3]=255;}
     gl.bindTexture(gl.TEXTURE_2D,TEX.static.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,32,32,gl.RGBA,gl.UNSIGNED_BYTE,staticPix);}
-  HIDE.camon=!HIDE.camoff;if(P.world==='mall')tfStep(dt,t);if(P.world==='mall'){for(let i=0;i<4;i++)dynFade['wl'+i]=.3+.7*Math.max(0,Math.sin(t*.55+i*1.57));HIDE.mflk=Math.sin(t*9.3)*Math.sin(t*2.17+1)>.45||Math.sin(t*.31)>.8;}lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,AFF);keyStep(t);
+  HIDE.camon=!HIDE.camoff;if(P.world==='mall')tfStep(dt,t);else if(TVon)tvSyl(false,0);if(P.world==='mall'){for(let i=0;i<4;i++)dynFade['wl'+i]=.3+.7*Math.max(0,Math.sin(t*.55+i*1.57));HIDE.mflk=Math.sin(t*9.3)*Math.sin(t*2.17+1)>.45||Math.sin(t*.31)>.8;}lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,AFF);keyStep(t);
   const E=[P.x+(Math.random()-.5)*.05*ST.shake,P.eye+P.eh+Math.sin(P.ph*2)*(P.h<1?.015:.03)+(Math.random()-.5)*.05*ST.shake,P.z],C=camera(E,P.yaw,P.pitch,62,RW/RH),inBank=zone==='bank'&&solved;
   if(inBank){const E2=[E[0]+PORT.d[0],E[1]+PORT.d[1],E[2]+PORT.d[2]],H=FOG.house;gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld('lake',camera(E2,P.yaw,P.pitch,62,RW/RH).VP,RW,RH,H.c,H.r,{clip:[0,0,-1,PORT.z+PORT.d[2]],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
   const inLib=LP.open&&P.world==='night'&&zone==='library';
   if(inLib){const D=LDST[LP.d],m=lpMap(E[0],E[1],E[2]),fx=-Math.sin(D[4]),fz=-Math.cos(D[4]);gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld(D[0],camera([m[0],m[1],m[2]],P.yaw+m[3],P.pitch,62,RW/RH).VP,RW,RH,LP.fog.c,LP.fog.r,{clip:[fx,0,fz,-(fx*D[1]+fz*D[3])+.02],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
-  renderWorld(P.world,C.VP,RW,RH,INT.b<1&&P.world==='mall'?fogC.map(v=>v*INT.b):fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1)*(P.world==='mall'?INT.b:1),portal:inBank||(inLib&&portBuf2),after:AW(P.world==='taxi'?()=>snowDraw(C,t):P.world==='lmall'?()=>walkDraw(C,t,MWALK,MWPATH):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):P.world==='mall'?()=>{if(zone!=='mall')drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f);else drawMotes(C,t,motesM,5.5,14,(x,f)=>.18+.35*f);if(BG.st)bgDraw(C,t);}:null,C)});
+  renderWorld(P.world,C.VP,RW,RH,INT.b<1&&P.world==='mall'?fogC.map(v=>v*INT.b):fogC,fogR,{bright:flick*(ALN.st&&P.world==='sub'?ALN.b:1)*(P.world==='mall'?INT.b:1),portal:inBank||(inLib&&portBuf2),after:AW(P.world==='taxi'?()=>snowDraw(C,t):P.world==='lmall'?()=>walkDraw(C,t,MWALK,MWPATH):P.world==='town'?()=>walkDraw(C,t):(P.world==='dawn'&&zone==='school')?()=>drawMotes(C,t,motesS,.3,3.4,(x,f)=>.25+.6*f):(P.world==='junk'&&zone==='junk')?()=>{drawMotes(C,t,motesJ,.3,11.5,(x,f)=>.3+.6*f);if(GH.a>.01)ghostDraw(C);}:((P.world==='night'||P.world==='junk')&&GH.a>.01)?()=>ghostDraw(C):P.world==='mall'?()=>{if(zone!=='mall')drawMotes(C,t,motes,15.2,6.4,(x,f)=>.22+.9*Math.max(0,1-(x-7)/17)*f);else drawMotes(C,t,motesM,5.5,14,(x,f)=>.22+.5*f);if(BG.st)bgDraw(C,t);}:null,C)});
   requestAnimationFrame(frame);
 }
 // ---- the dreams wear down: fog closes in, a door jams, the stairs in the old mall fall in, rumbles, wind, breath
@@ -728,7 +728,7 @@ function crashStep(s,dt){const T=s.t;if(T<7){const e=Math.min(1,T/7);dynOff.uear
     else{ovEl.style.background='#f00';ovEl.style.opacity=Math.sin(T*Math.PI/.4)>0?.12:0;}}
   else if(!s.snap){s.snap=1;alnStop();ST.shake=0;ovEl.style.opacity=0;HIDE.ufire=true;fadeEl.style.background='#000';fadeEl.style.opacity=1;}
   else if(T>8.8){resetRun();seen.mall=1;if(!FREE)saveWrite({v:1,fresh:true,got:KS.got,clock:KS.clock,bg:KS.bg});s.s=31;s.t=0;seq=s;setTimeout(()=>caption(KS.n>=KEYS.length?'ten keys. the vault.':'the mall again.'+(KS.n&&!KS.ghostTaken?' older.':'')),1200);}}
-window.__dw={WD,WG,WDC,use,APP,AG,CKD,VISITS,ltZone,INT,BG,MC,VIS,visitStep,txinfo:()=>{let md=0,mk=0;for(let i=1;i<TXN;i++){md=Math.max(md,Math.abs(TXPK[i]-TXPK[i-1]));mk=Math.max(mk,Math.abs(TXPK[i]));}return[TXPH[TXN].toFixed(4),TXE.map(v=>+v.toFixed(1)),md.toExponential(2),mk.toFixed(4)];},txBoardAt:()=>{TX.st='open';TX.t=5;TX.s=TXSTOP;TX.door=1;txBoard();},TX,txBoard,txExit,txReset,ALN,alnStart,crashStart,enterUfo,goDoor:(b,dz)=>{window.__dw.go('night',LPS[0]-b,LF,DZ+dz,-Math.PI/2,0);},LP,lpOpen,saveGame,loadGame,saveRead,menuShow,capsSpent,candSpent,HIDE,P,PL,worlds,keys,command,elevator,ghost:()=>[GH.st,+GH.a.toFixed(2),GH.p.map(v=>+v.toFixed(1))],sealed:()=>sealed,storm:()=>[+ST.t.toFixed(1),ST.wolf,+ST.flash.toFixed(2)],TH,VIS,WALK,walkPos,KS,KEYS,takeKey,tryVault,enterVault,resetRun,LT,CND,strike,lightCandle,libDoor,openCellar,openCabin,pauseOpen,resume,toTitle,state:()=>[started,paused,solved,bankOpen,dispensed],solve,openBank,target,dispense,startFall,seq:()=>seq&&[seq.s,+seq.t.toFixed(1)],go(w,x,y,z,yaw,pitch){P.h=HT;P.world=w;cols=worlds[w].cols;P.x=x;P.y=y;P.z=z;P.eye=y;P.vy=0;if(yaw!=null)P.yaw=yaw;if(pitch!=null)P.pitch=pitch;zone=zoneOf();snapFog();},start(d){started=true;startEl.style.display='none';spawn(d||1);}};
+window.__dw={WD,WG,WDC,use,tvOn:()=>TVon,dynFade,APP,AG,CKD,VISITS,ltZone,INT,BG,MC,VIS,visitStep,txinfo:()=>{let md=0,mk=0;for(let i=1;i<TXN;i++){md=Math.max(md,Math.abs(TXPK[i]-TXPK[i-1]));mk=Math.max(mk,Math.abs(TXPK[i]));}return[TXPH[TXN].toFixed(4),TXE.map(v=>+v.toFixed(1)),md.toExponential(2),mk.toFixed(4)];},txBoardAt:()=>{TX.st='open';TX.t=5;TX.s=TXSTOP;TX.door=1;txBoard();},TX,txBoard,txExit,txReset,ALN,alnStart,crashStart,enterUfo,goDoor:(b,dz)=>{window.__dw.go('night',LPS[0]-b,LF,DZ+dz,-Math.PI/2,0);},LP,lpOpen,saveGame,loadGame,saveRead,menuShow,capsSpent,candSpent,HIDE,P,PL,worlds,keys,command,elevator,ghost:()=>[GH.st,+GH.a.toFixed(2),GH.p.map(v=>+v.toFixed(1))],sealed:()=>sealed,storm:()=>[+ST.t.toFixed(1),ST.wolf,+ST.flash.toFixed(2)],TH,VIS,WALK,walkPos,KS,KEYS,takeKey,tryVault,enterVault,resetRun,LT,CND,strike,lightCandle,libDoor,openCellar,openCabin,pauseOpen,resume,toTitle,state:()=>[started,paused,solved,bankOpen,dispensed],solve,openBank,target,dispense,startFall,seq:()=>seq&&[seq.s,+seq.t.toFixed(1)],go(w,x,y,z,yaw,pitch){P.h=HT;P.world=w;cols=worlds[w].cols;P.x=x;P.y=y;P.z=z;P.eye=y;P.vy=0;if(yaw!=null)P.yaw=yaw;if(pitch!=null)P.pitch=pitch;zone=zoneOf();snapFog();},start(d){started=true;startEl.style.display='none';spawn(d||1);}};
 requestAnimationFrame(frame);
 })();
 </script>

@@ -78,6 +78,7 @@ mk('xbanner',256,192,(x,w,h)=>{const row=(r,t,bg,fg)=>{x.fillStyle=bg;x.fillRect
 const FLU=[.36,.43,.37],fixtures=[];
 [[-6,4.4,2.5],[10,4.4,21.5],[18,4.4,2.5],[50,4.4,2.5],[66,4.4,21.5],[-12,9.4,12],[4,9.4,21.5],[46,9.4,2.5],[60,9.4,21.5],[24.5,9.4,-8],[39.5,4.4,-8],[74,14.4,21.5],[-4,14.4,2.5],[30,14.4,-15.5]].forEach((p,i)=>{light(p[0],p[1],p[2],FLU,10);fixtures.push(p);});
 [[-13.5,8.8,12],[2,8.8,2.5],[18,8.8,21.5],[24.5,8.8,-3],[39.5,8.8,-3],[32,8.8,-15.5],[32,8.8,21.5],[46,8.8,21.5],[56,8.8,2.5],[72,8.8,21.5],[77.5,8.8,12],[11,8.8,12],[53,8.8,12]].forEach(p=>light(p[0],p[1],p[2],FLU,9));
+[[-13.5,13,12],[10,13,21.5],[32,13,-15.5],[56,13,2.5],[77.5,13,12],[24.5,13,-3],[39.5,13,-3]].forEach(p=>light(p[0],p[1],p[2],[.12,.15,.24],9));
 [[4,13.5,12],[20,13.5,12],[48,13.5,12],[66,13.5,12]].forEach(p=>light(p[0],p[1],p[2],[.13,.16,.19],26));
 light(CX,4.5,CZ+5,[1.15,.55,.25],16);light(CX,7.5,CZ+6,[.7,.35,.2],10);light(CX,10,CZ+3,[.75,.3,.22],13);light(CX-5,1.6,CZ+6,[.62,.12,.1],7);light(CX+5,1.6,CZ+6,[.12,.5,.2],7);light(CX,1.5,CZ-5,[.5,.35,.1],8);
 light(XW+2,2.4,12,[.22,.27,.4],9);light(2.7,7.5,23.2,[.12,.55,.25],6);
@@ -244,5 +245,11 @@ function cutout(x,z,dir,ax,tex,h){const w=h*.8,lean=.18;if(ax===2){poly([[x-w/2,
 cutout(-0.3,1.2,1,2,'cutdeer',1.5);cutout(16.3,1.2,1,2,'cutsnow',1.4);cutout(55.7,22.8,-1,2,'cutcane',1.5);cutout(63.7,1.2,1,2,'cutsnow',1.3);cutout(23.2,-9,1,0,'cutdeer',1.5);cutout(40.8,-14,-1,0,'cutcane',1.4);cutout(7.7,22.8,-1,2,'cutdeer',1.4);
 cutout(31.7,1.2+5,1,2,'cutsnow',1.2);
 // motes and drifting flecks in the court's light (drawn by the frame loop)
-for(let i=0;i<160;i++)motesM.push({x:26+DX+rnd()*12,y:1+DY+rnd()*13,z:-12+rnd()*22,ph:rnd()*6.28,s:.018+rnd()*.03});
+for(let i=0;i<260;i++)motesM.push({x:26+DX+rnd()*12,y:1+DY+rnd()*13,z:-12+rnd()*22,ph:rnd()*6.28,s:.018+rnd()*.03});
+for(let i=0;i<420;i++)motesM.push({x:-11+DX+rnd()*86,y:1+DY+rnd()*13,z:6+rnd()*12,ph:rnd()*6.28,s:.016+rnd()*.028});
+// moonlight: pale shafts slanting down from every skylight, a soft pool where each lands
+{const MO={layer:'add',tint:[.55,.68,1],uvs:[[0,0],[1,0],[1,1],[0,1]]},dz=3.2,dx=1.6;
+ const shaft=(x0,x1,z,e)=>{poly([[x0,14.9,z],[x1,14.9,z],[x1+dx,.06,z+dz],[x0+dx,.06,z+dz]],'shaft',Object.assign({e},MO));};
+ [[0,14],[16,24],[42,50],[60,72]].forEach(([a,b])=>{[8.6,11.2,13.8].forEach((z,i)=>shaft(a+.3,b-.3,z,i===1?.42:.3));face(1,1,.04,a+dx,b+dx,8+dz,16+dz,'dot',{fit:true,layer:'add',e:.4,tint:[.5,.62,.95],cell:99});});
+ [-13,-10,-7,-4].forEach((z,i)=>shaft(26.4,37.6,z,i%2?.38:.28));face(1,1,.04,26+dx,38+dx,-13+dz,-1+dz,'dot',{fit:true,layer:'add',e:.36,tint:[.5,.62,.95],cell:99});}
 })(cols,light,box,face,poly,rod,rail);
