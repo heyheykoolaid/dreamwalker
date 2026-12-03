@@ -31,16 +31,20 @@ mk('xshopdark',128,64,(x,w,h)=>{fill(x,w,h,'#0b1013');for(let r=0;r<3;r++){x.fil
   x.fillStyle='rgba(170,200,210,.07)';for(let i=0;i<50;i++)x.fillRect(30+i,(i*1.1)|0,10,1);x.fillStyle='#2a3036';x.fillRect(0,0,w,2);x.fillRect(0,h-2,w,2);x.fillRect(62,0,3,h);});
 mk('sheen',32,32,(x,w,h)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.15)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h);},{clamp:1});
 // the tree's face: big round eyes that look just past you, rosy cheeks, a wide smile
-mk('tface',128,96,(x,w,h)=>{x.clearRect(0,0,w,h);
+// the tree's face in 18 poses: lids (open, half, shut) x gaze (left, ahead, right) x mouth (shut, open)
+const tfDraw=(lid,look,mo)=>(x,w,h)=>{x.clearRect(0,0,w,h);
   const eye=(cx,px)=>{x.fillStyle='#1a120c';x.beginPath();x.ellipse(cx,34,17,20,0,0,7);x.fill();x.fillStyle='#f4f0e2';x.beginPath();x.ellipse(cx,34,14,17,0,0,7);x.fill();
     x.fillStyle='#2b6fa8';x.beginPath();x.arc(cx+px,37,8,0,7);x.fill();x.fillStyle='#08080a';x.beginPath();x.arc(cx+px,37,4.5,0,7);x.fill();x.fillStyle='#fff';x.fillRect(cx+px-4,31,3,3);
+    if(lid){x.save();x.beginPath();x.ellipse(cx,34,17,20,0,0,7);x.clip();x.fillStyle='#2f5a36';x.fillRect(cx-18,12,36,lid===2?44:20);x.fillStyle='#1a120c';x.fillRect(cx-18,lid===2?33:30,36,3);x.restore();}
     x.fillStyle='#3a5a2e';x.fillRect(cx-16,14,32,6);};
-  eye(40,4);eye(88,5);
+  const px=look*6;eye(40,px+4);eye(88,px+5);
   x.fillStyle='rgba(235,120,140,.9)';x.beginPath();x.ellipse(20,62,11,8,0,0,7);x.fill();x.beginPath();x.ellipse(108,62,11,8,0,0,7);x.fill();
-  x.fillStyle='#3a0d10';x.beginPath();x.moveTo(30,60);x.quadraticCurveTo(64,96,98,60);x.quadraticCurveTo(64,80,30,60);x.fill();
+  const dr=mo?9:0;
+  x.fillStyle='#3a0d10';x.beginPath();x.moveTo(30,60);x.quadraticCurveTo(64,96+dr,98,60);x.quadraticCurveTo(64,80,30,60);x.fill();
   x.fillStyle='#efe6d2';x.beginPath();x.moveTo(36,63);x.quadraticCurveTo(64,74,92,63);x.quadraticCurveTo(64,70,36,63);x.fill();
-  x.fillStyle='#c4404a';x.beginPath();x.ellipse(64,80,10,4,0,0,7);x.fill();
-  x.fillStyle='#7a4a2a';x.beginPath();x.ellipse(64,52,6,5,0,0,7);x.fill();},{clamp:1});
+  x.fillStyle='#c4404a';x.beginPath();x.ellipse(64,80+dr,10+dr*.3,4,0,0,7);x.fill();
+  x.fillStyle='#7a4a2a';x.beginPath();x.ellipse(64,52,6,5,0,0,7);x.fill();};
+for(let k=0;k<18;k++)mk('tf'+k,128,96,tfDraw(k/6|0,(k/2|0)%3-1,k%2),{clamp:1});
 const cut=(name,fn)=>mk(name,64,64,(x,w,h)=>{x.clearRect(0,0,w,h);fn(x);},{clamp:1});
 cut('cutdeer',x=>{x.fillStyle='#8a5a32';x.fillRect(14,26,30,14);x.fillRect(16,40,4,20);x.fillRect(38,40,4,20);x.fillRect(40,12,8,18);x.fillRect(44,8,12,10);x.fillStyle='#c0282d';x.fillRect(54,11,4,4);
   x.strokeStyle='#5a3a1e';x.lineWidth=2;x.beginPath();x.moveTo(46,8);x.lineTo(42,1);x.moveTo(44,4);x.lineTo(38,3);x.moveTo(52,8);x.lineTo(56,1);x.stroke();x.fillStyle='rgba(0,0,0,.25)';x.fillRect(14,38,30,2);});
@@ -160,9 +164,9 @@ TIERS.forEach((t,k)=>{const sh=1.2+k*.06;
   const B=[];for(let i=TN-1;i>=0;i--)B.push(ring(t[2],t[0],i));poly(B,'xneedle',{n:[0,-1,0],tint:[.55,.6,.55]});
   if(k===4){const T=[];for(let i=0;i<TN;i++)T.push(ring(t[3],t[1],i));poly(T,'xneedle',{n:[0,1,0]});}});
 // the face, laid over the four front facets of the second tier (facing the corridor)
-{const t=TIERS[1],y0=3.75,y1=6.45;DYN='tface';
+{const t=TIERS[1],y0=3.75,y1=6.45;for(let k=0;k<18;k++){DYN='tf'+k;
  for(let j=0;j<3;j++){const i=3+j;const ra=tierR(t,y0)+.05,rb=tierR(t,y1)+.05;
-   const a=ring(ra,y0,i+1),b=ring(ra,y0,i),c=ring(rb,y1,i),d=ring(rb,y1,i+1);poly([a,b,c,d],'tface',{layer:'d',uvs:[[1-(j+1)/3,1],[1-j/3,1],[1-j/3,0],[1-(j+1)/3,0]],n:[0,.3,1],e:.95});}DYN='';}
+   const a=ring(ra,y0,i+1),b=ring(ra,y0,i),c=ring(rb,y1,i),d=ring(rb,y1,i+1);poly([a,b,c,d],'tf'+k,{layer:'d',uvs:[[1-(j+1)/3,1],[1-j/3,1],[1-j/3,0],[1-(j+1)/3,0]],n:[0,.3,1],e:.95});}}DYN='';}
 // ornaments: chunky low-poly balls
 const OC=[[.85,.12,.12],[.15,.55,.22],[.95,.75,.22],[.8,.82,.88],[.25,.35,.85]];
 function ball(x,y,z,r,c){const P6=[[x+r,y,z],[x-r,y,z],[x,y+r,z],[x,y-r,z],[x,y,z+r],[x,y,z-r]];

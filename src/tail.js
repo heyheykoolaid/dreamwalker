@@ -354,6 +354,17 @@ function audioInit(){
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+2.8);o.connect(g);g.connect(G.dome);o.start(t);o.stop(t+3);};setTimeout(ping,4000);
   const mf=AC.createBiquadFilter();mf.type='lowpass';mf.frequency.value=210;motorG=AC.createGain();motorG.gain.value=0;mf.connect(motorG);motorG.connect(master);osc(mf,'sawtooth',47,.5);osc(mf,'sawtooth',94.6,.25);
 }
+// the tree in the centre court: asleep until you come near, then its eyes open, wander side to side and blink,
+// and its bottom lip moves in phrases with a low murmur
+const TFC={w:0,mo:0,mt:0,ph:0,pt:0,bl:0};
+function tfStep(dt,t){const d=Math.hypot(P.x-80,P.z-6.3),near=d<17&&P.y<13;
+  TFC.w=Math.max(0,Math.min(1,TFC.w+(near?dt/1.2:-dt/2.5)));
+  let lid=TFC.w>.85?0:TFC.w>.35?1:2;
+  if(TFC.w>.85){TFC.bl-=dt;if(TFC.bl<0){if(TFC.bl<-.14)TFC.bl=2.5+Math.random()*3.5;else lid=2;}}
+  const g=Math.sin(t*.55)+.35*Math.sin(t*1.7),look=g>.45?1:g<-.45?-1:0;
+  let mo=0;if(TFC.w>.85&&!paused){TFC.pt-=dt;if(TFC.pt<0){TFC.ph=!TFC.ph;TFC.pt=TFC.ph?1.4+Math.random()*2.2:1+Math.random()*1.8;}
+    if(TFC.ph){TFC.mt-=dt;if(TFC.mt<0){TFC.mo=!TFC.mo;TFC.mt=TFC.mo?.09+Math.random()*.12:.06+Math.random()*.1;if(TFC.mo&&d<14){const v=.012*Math.max(0,1-d/14);burst(170+Math.random()*90,5,.16,v,'bandpass');burst(520+Math.random()*200,7,.1,v*.5,'bandpass');}}mo=TFC.mo?1:0;}}
+  const k=lid*6+(look+1)*2+mo;for(let i=0;i<18;i++)HIDE['tf'+i]=i!==k;}
 function burst(freq,q,dur,vol,type){if(!AC||AC.state!=='running')return;const t=AC.currentTime,s=AC.createBufferSource();s.buffer=white;const f=AC.createBiquadFilter();f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+dur+.02);}
 const STEP={taxi:[1100,1.4,.1,.07],txtown:[1100,1.4,.1,.07],ufo:[900,2.4,.08,.1],vault:[600,2.5,.2,.12],dawnlot:[1700,1.2,.1,.08],clubhouse:[420,1.4,.12,.11],school:[1300,2,.09,.11],flats:[420,1.4,.12,.11],cellar:[750,1.6,.16,.11],inlet:[2400,.8,.12,.06],lastshop:[420,1.4,.12,.11],lmall:[1500,2.2,.08,.1],gamestore:[320,1,.1,.1],town:[1500,1.6,.08,.09],market:[800,1.4,.1,.1],jungle:[700,.8,.14,.07],sub:[1500,1.6,.08,.09],subhouse:[320,1,.1,.1],goth:[300,1,.1,.09],mall:[1500,2.2,.08,.1],corr:[900,2.2,.08,.1],bank:[520,1.2,.16,.16],out:[2600,.8,.11,.06],house:[300,1,.1,.1],b1:[800,2,.08,.1],b2:[300,1,.1,.09],store:[700,1.5,.2,.12],crawl:[420,.8,.14,.07],dome:[420,1.4,.12,.11],bunker:[750,1.6,.16,.11],sewer:[1900,3,.07,.1],theatre:[280,1,.1,.08],cabin:[380,1.4,.13,.1],terminal:[1500,2.2,.08,.1],dart:[1100,1.5,.08,.09],field:[2400,.7,.13,.06],junk:[420,1.3,.15,.11],library:[330,1.2,.15,.11],deep:[200,1,.1,0],forest:[2300,.8,.12,.06],tomb:[650,1.6,.22,.13]};
@@ -481,7 +492,7 @@ function frame(tms){
   if(zone==='b2'||(P.world==='lake'&&PL.dir)){camI=(camI+1)%cams.length;feed(camI);
     for(let i=0;i<staticPix.length;i+=4){const v=tvOn?Math.random()*255|0:9;staticPix[i]=staticPix[i+1]=staticPix[i+2]=v;staticPix[i+3]=255;}
     gl.bindTexture(gl.TEXTURE_2D,TEX.static.t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,32,32,gl.RGBA,gl.UNSIGNED_BYTE,staticPix);}
-  HIDE.camon=!HIDE.camoff;if(P.world==='mall'){for(let i=0;i<4;i++)dynFade['wl'+i]=.3+.7*Math.max(0,Math.sin(t*.55+i*1.57));HIDE.mflk=Math.sin(t*9.3)*Math.sin(t*2.17+1)>.45||Math.sin(t*.31)>.8;}lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,AFF);keyStep(t);
+  HIDE.camon=!HIDE.camoff;if(P.world==='mall')tfStep(dt,t);if(P.world==='mall'){for(let i=0;i<4;i++)dynFade['wl'+i]=.3+.7*Math.max(0,Math.sin(t*.55+i*1.57));HIDE.mflk=Math.sin(t*9.3)*Math.sin(t*2.17+1)>.45||Math.sin(t*.31)>.8;}lighterStep(dt,t);alnStep(dt,t);txStep(dt,t);pyStep(dt);explStep();introStep(dt);bgStep(dt);mcStep(dt);ageStep(dt,t);appStep(dt,t);ckDemo(dt);gl.uniform4fv(U.uDL,DLA);gl.uniform3fv(U.uDC,DCA);gl.uniform1f(U.uAge,P.world==="vault"?0:KS.n/10);gl.uniform1f(U.uAff,AFF);keyStep(t);
   const E=[P.x+(Math.random()-.5)*.05*ST.shake,P.eye+P.eh+Math.sin(P.ph*2)*(P.h<1?.015:.03)+(Math.random()-.5)*.05*ST.shake,P.z],C=camera(E,P.yaw,P.pitch,62,RW/RH),inBank=zone==='bank'&&solved;
   if(inBank){const E2=[E[0]+PORT.d[0],E[1]+PORT.d[1],E[2]+PORT.d[2]],H=FOG.house;gl.bindFramebuffer(gl.FRAMEBUFFER,portT.fb);
     renderWorld('lake',camera(E2,P.yaw,P.pitch,62,RW/RH).VP,RW,RH,H.c,H.r,{clip:[0,0,-1,PORT.z+PORT.d[2]],noCam:1});gl.bindFramebuffer(gl.FRAMEBUFFER,null);}
