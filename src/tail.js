@@ -375,7 +375,7 @@ function wdTalk(dt,d){if(WD.talk>0){WD.talk-=dt;WD.mt-=dt;if(WD.mt<0){WD.mo=!WD.
 const ILINES=['"glad they got rid of all the ash trays around here, yuck."','"have you been to san francisco?"','"... ohhh, how the year was 1988, i wish i was in the foodcourt now."'];
 function lightsOn(){[0,90,260,420,700].forEach((d,i)=>setTimeout(()=>{burst(2600+i*300,12,.03,.12);burst(120,4,.25,.05,'bandpass');},d));}
 function wdStep(dt,t){const open=wdOpen();
-  if(WD.lt>=0&&WD.lt<1.4){WD.lt+=dt;dynFade.l2=Math.random()<.45?.2:1;}else dynFade.l2=open&&!(WD.st>=1&&WD.st<8)?1:.2;
+  if(WD.lt>=0&&WD.lt<1.4){WD.lt+=dt;dynFade.l2=Math.random()<.45?.2:1.35;}else dynFade.l2=open&&!(WD.st>=1&&WD.st<8)?1.35:.2;dynFade.l3=.03;
   // later visits: step onto the middle of the rug and he wakes and says one thing
   if(open&&(WD.st===0||WD.st===9)&&!paused){if(!onRug()){IL.armed=true;IL.t=0;}else if(IL.armed){IL.t+=dt;if(IL.t>1.8){IL.armed=false;let k;do{k=Math.random()*ILINES.length|0;}while(k===IL.last&&ILINES.length>1);IL.last=k;caption(ILINES[k]);WD.talk=Math.min(3.6,Math.max(1.4,ILINES[k].length*.045));}}
     if(WD.talk>0)WD.pose=2+wdTalk(dt);}if(!(WD.st>=7&&WD.st<9)){HIDE.bkdr=open;WDC[1]=open?-999:10;WDC[4]=open?-998:12.2;}
