@@ -226,7 +226,7 @@ function toTitle(){if(typing)closeModal();paused=false;started=false;seq=null;pa
   resetRun();menuShow(false);startEl.style.display='flex';}
 function resetRun(){PL.off=0;PL.dir=0;PL.hx=HATCH;PL.dest='lake';dynOff.plat[1]=0;dynOff.hatch[0]=HATCH;dynOff.tfloor[1]=0;dynOff.capsule[0]=dynOff.capsule[1]=0;platCols.forEach(c=>{c.c[1]=c.b0;c.c[4]=c.b1;});
   solved=false;bankOpen=false;tvOn=true;dispensed=false;capT=0;capKind='fall';sealed=false;crawlCol[1]=crawlCol[4]=-999;fadeEl.style.background='#000';GH.a=0;GH.st='wait';GH.t=4;LT.on=false;LP.open=false;alnReset();txReset();PYR.on=false;APP.on=0;APP.ck=0;APP.cd=25;CKD.st=0;MC.st=0;HIDE.mcf=false;HIDE.msmk=true;HIDE.camoff=false;visMusic(false);for(const k in dynFade)delete dynFade[k];BG.st=0;BG.armed=0;INT.st=0;INT.b=1;INT.a=1;pyEl.style.display='none';CND.fill(false);VIS.st=0;VIS.t=0;dynOff.bcar[2]=150;wdoorCol[1]=wdoorY[0];wdoorCol[4]=wdoorY[1];ST.t=0;ST.wolf=false;ST.open=false;cdoorCols.forEach(q=>{q.c[1]=q.a;q.c[4]=q.b;});ST.flash=0;ST.shake=0;ST.jolt=9;dynOff.cdoor[0]=0;Object.assign(HIDE,HIDE0);gcCol[1]=COL0.gc[0];gcCol[4]=COL0.gc[1];bdoorCol[1]=COL0.bd[0];bdoorCol[4]=COL0.bd[1];tfloorCol[1]=COL0.tf[0];tfloorCol[4]=COL0.tf[1];
-  HIDE.ltree=null;CK.h=3;CK.m=33;for(const k in seen)delete seen[k];WD.st=0;WD.lock=false;WD.pose=-1;WD.talk=0;if(WG.st===1){WG.st=0;}tout.textContent='';motor(false);if(KS.clock)solve(1);spawn(1);}
+  HIDE.ltree=null;CK.h=3;CK.m=33;for(const k in seen)delete seen[k];WD.st=0;WD.lock=false;WD.pose=-1;WD.talk=0;WD.lt=-1;IL.armed=false;if(WG.st===1){WG.st=0;}tout.textContent='';motor(false);if(KS.clock)solve(1);spawn(1);}
 $('pres').addEventListener('click',resume);{const fb=document.createElement('button');fb.textContent='forget the keys';fb.style.opacity=.6;$('pexit').after(fb);fb.addEventListener('click',()=>{if(fb.dataset.sure){KS.got.fill(false);KS.n=0;KS.clock=false;keySave();delete fb.dataset.sure;fb.textContent='forget the keys';toTitle();}else{fb.dataset.sure=1;fb.textContent='sure? press again';setTimeout(()=>{delete fb.dataset.sure;fb.textContent='forget the keys';},3000);}});}$('pexit').addEventListener('click',toTitle);$('pbtn').addEventListener('click',e=>{e.stopPropagation();pauseOpen();});
 $('pmute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.value=muted?0:.85;$('pmute').textContent=muted?'sound: off':'sound: on';});
 /* ---------------------------------------------------------------- sound */
@@ -358,7 +358,7 @@ function audioInit(){
 // and its bottom lip moves in phrases with a low murmur
 const TFC={w:0,mo:0,mt:0,ph:0,pt:0,bl:0};
 // first visit: the back door to the bank is shut until you stand before the tree and tell it what you want
-const WD={st:0,t:0,lock:false,pose:-1,mo:0,mt:0,talk:0},WG={st:0,pts:null,s:0,L:0};
+const WD={st:0,t:0,lock:false,pose:-1,mo:0,mt:0,talk:0,lt:-1},IL={armed:false,t:0,last:-1},WG={st:0,pts:null,s:0,L:0};
 const wdOpen=()=>KS.wd||FREE,onRug=()=>P.world==='mall'&&P.y<6.5&&Math.hypot(P.x-80,P.z-13.8)<1.1;
 let TV=null;function tvInit(){if(TV||!AC||!master)return TV;const o1=AC.createOscillator(),o2=AC.createOscillator(),f=AC.createBiquadFilter(),lp=AC.createBiquadFilter(),g=AC.createGain();
   o1.type='sawtooth';o2.type='sawtooth';o1.frequency.value=50;o2.frequency.value=51;f.type='bandpass';f.frequency.value=300;f.Q.value=1.4;lp.type='lowpass';lp.frequency.value=700;g.gain.value=0;
@@ -372,17 +372,25 @@ function tvLaugh(d,big){const v=tvInit();if(!v||AC.state!=='running')return;cons
 // the back door: a heavy steel door unlatching and swinging open, loud enough to carry across the mall
 function doorClunk(){burst(1500,8,.06,.35);burst(2600,10,.04,.2);setTimeout(()=>{burst(70,.6,.6,1.0,'lowpass');burst(140,.9,.35,.6,'lowpass');burst(420,3,.18,.25);},140);setTimeout(()=>{burst(300,6,.9,.06);burst(55,.6,.9,.5,'lowpass');},420);}
 function wdTalk(dt,d){if(WD.talk>0){WD.talk-=dt;WD.mt-=dt;if(WD.mt<0){WD.mo=!WD.mo;WD.mt=WD.mo?.16+Math.random()*.16:.12+Math.random()*.14;tvSyl(WD.mo,Math.hypot(P.x-80,P.z-6.3));}return WD.mo?1:0;}if(WD.mo)tvSyl(false,0);WD.mo=0;return 0;}
-function wdStep(dt,t){const open=wdOpen();if(!(WD.st>=5&&WD.st<9)){HIDE.bkdr=open;WDC[1]=open?-999:10;WDC[4]=open?-998:12.2;}
-  if(WD.st===0){if(!open&&!paused&&onRug()){WD.st=1;WD.t=0;WD.lock=true;for(const k in keys)keys[k]=false;burst(90,.7,1.2,.12,'lowpass');}else{WD.pose=-1;return;}}
-  if(WD.st>=9){WD.pose=-1;return;}
+const ILINES=['"glad they got rid of all the ash trays around here, yuck."','"have you been to san francisco?"','"... ohhh, how the year was 1988, i wish i was in the foodcourt now."'];
+function lightsOn(){[0,90,260,420,700].forEach((d,i)=>setTimeout(()=>{burst(2600+i*300,12,.03,.12);burst(120,4,.25,.05,'bandpass');},d));}
+function wdStep(dt,t){const open=wdOpen();
+  if(WD.lt>=0&&WD.lt<1.4){WD.lt+=dt;dynFade.l2=Math.random()<.45?.2:1;}else dynFade.l2=open&&!(WD.st>=1&&WD.st<8)?1:.2;
+  // later visits: step onto the middle of the rug and he wakes and says one thing
+  if(open&&(WD.st===0||WD.st===9)&&!paused){if(!onRug()){IL.armed=true;IL.t=0;}else if(IL.armed){IL.t+=dt;if(IL.t>1.8){IL.armed=false;let k;do{k=Math.random()*ILINES.length|0;}while(k===IL.last&&ILINES.length>1);IL.last=k;caption(ILINES[k]);WD.talk=Math.min(3.6,Math.max(1.4,ILINES[k].length*.045));}}
+    if(WD.talk>0)WD.pose=2+wdTalk(dt);}if(!(WD.st>=7&&WD.st<9)){HIDE.bkdr=open;WDC[1]=open?-999:10;WDC[4]=open?-998:12.2;}
+  if(WD.st===0){if(open&&WD.talk>0)return;if(!open&&!paused&&onRug()){WD.st=1;WD.t=0;WD.lock=true;for(const k in keys)keys[k]=false;burst(90,.7,1.2,.12,'lowpass');}else{WD.pose=-1;return;}}
+  if(WD.st>=9){if(WD.talk<=0)WD.pose=-1;return;}
   WD.t+=dt;const T=WD.t;
   if(WD.st===1){WD.pose=T<1.1?12+2:T<2.1?6+2:2;if(T>2.6){WD.st=2;WD.t=0;caption('"i\'ve been waiting for you to come back. you\'re older now, huh? what do you want for christmas?"');WD.talk=3.6;}return;}
   if(WD.st===2){WD.pose=2+wdTalk(dt);if(WD.talk<=0){WD.st=3;WD.t=0;}return;}
   if(WD.st===3){WD.pose=(T%4.2)<.13?12+2:2;return;}
   if(WD.st===4){WD.pose=2;if(T>1){WD.st=5;WD.t=0;caption('"ho ho ho!"');}return;}
   if(WD.st===5){const h=Math.floor(T/.36);WD.pose=T<2.2?(h%2?18:19):2;if(T<2.2&&Math.floor((T-dt)/.36)!==h&&h%2===0)tvLaugh(Math.hypot(P.x-80,P.z-6.3),h===4);
-    if(T>2.6){WD.st=6;WD.t=0;KS.wd=true;HIDE.bkdr=true;WDC[1]=-999;WDC[4]=-998;doorClunk();caption('"there you go! find a place where no one goes!"');WD.talk=2.4;}return;}
-  if(WD.st===6){WD.pose=2+wdTalk(dt);if(WD.talk<=0&&T>3.6){WD.st=9;WD.lock=false;TFC.w=1;if(!FREE)saveWrite(Object.assign(saveRead()||{v:1,fresh:true,got:KS.got},{wd:true,clock:KS.clock,bg:KS.bg}));}return;}}
+    if(T>2.6){WD.st=7;WD.t=0;}return;}
+  if(WD.st===7){WD.pose=T<.25?2:0;if(T>1.3){WD.st=8;WD.t=0;WD.lt=0;KS.wd=true;HIDE.bkdr=true;WDC[1]=-999;WDC[4]=-998;lightsOn();setTimeout(doorClunk,500);}return;}
+  if(WD.st===8){WD.pose=0;if(T>1.6){WD.st=6;WD.t=0;caption('"there you go! find a place where no one goes!"');WD.talk=2.4;}return;}
+  if(WD.st===6){WD.pose=2+wdTalk(dt);if(WD.talk<=0&&T>2.8){WD.st=9;WD.lock=false;TFC.w=1;IL.armed=false;if(!FREE)saveWrite(Object.assign(saveRead()||{v:1,fresh:true,got:KS.got},{wd:true,clock:KS.clock,bg:KS.bg}));}return;}}
 // after the door is open: back up on the second floor, someone is just ahead of you, walking to that door, and then isn't
 function wgStep(dt){if(WG.st===0){if(!KS.wd||KS.wg||FREE||WD.lock||paused||P.y<9.6||P.y>10.6||APP.on)return;KS.wg=true;WG.st=1;WG.s=0;
     WG.pts=P.x<80?[[59.5,12.5],[59.5,20.8],[50.7,21.8]]:[[100.5,13.5],[100.5,20.8],[50.7,21.8]];WG.L=0;for(let i=1;i<WG.pts.length;i++)WG.L+=Math.hypot(WG.pts[i][0]-WG.pts[i-1][0],WG.pts[i][1]-WG.pts[i-1][1]);

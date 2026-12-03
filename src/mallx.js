@@ -112,7 +112,7 @@ function front(ax,c,dir,a0,a1,y0,n,kinds){const uw=(a1-a0)/n,dz=dir*.18;
     else face(ax,dir,c,pa,pb,y0,y0+3.2,'shutter',{tint:[.7,.72,.74]});
     face(ax,dir,c,pa,pb,y0+3.2,y0+4.6,'xsigns',{fit:XS(sg),cell:99,e:k==='lit'?1.05:undefined,tint:k==='lit'?undefined:[.8,.8,.8]});}}
 // lit shops are few and placed by hand; the rest are dark glass or shutters
-for(let f=0;f<3;f++){const y0=f*5;
+for(let f=0;f<3;f++){const y0=f*5;DYN=f===1?'l2':'';
   front(2,0,1,XW,22,y0,5,f===0?['dark','lit','dark','shut','dark']:null);
   front(2,0,1,42,XE,y0,5,f===0?['dark','shut','lit','dark','dark']:null);
   front(2,24,-1,XW,XE,y0,12,f===1?['dark','shut','door','plain','dark','dark','shut','dark','dark','dark','shut','dark']:f===0?['dark','dark','lit','dark','shut','dark','dark','lit','dark','dark','shut','dark']:null);
@@ -128,7 +128,7 @@ const RAILS=[];
 function railX(ax,c,a0,a1,y,gaps=[]){rail(ax,c,a0,a1,y,gaps);RAILS.push([ax,c,a0,a1,y,gaps]);
   let cur=a0;const segs=[];gaps.slice().sort((p,q)=>p[0]-q[0]).forEach(g=>{segs.push([cur,g[0]]);cur=g[1];});segs.push([cur,a1]);
   segs.forEach(([a,b])=>{if(b-a<.3)return;const n=Math.max(1,Math.round((b-a)/3.2));for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;if(ax===2)box(t-.07,y,c-.09,t+.07,y+1.1,c+.09,'white',{tint:[.42,.44,.48],nc:1});else box(c-.09,y,t-.07,c+.09,y+1.1,t+.07,'white',{tint:[.42,.44,.48],nc:1});}});}
-for(let f=1;f<3;f++){const y=f*5,brA=f===1?[8,14]:[-6,0],brB=f===1?[50,56]:[64,70];
+for(let f=1;f<3;f++){DYN=f===1?'l2':'';const y=f*5,brA=f===1?[8,14]:[-6,0],brB=f===1?[50,56]:[64,70];
   slab(XW,XE,19,24.3,y);slab(XW,27,0,5,y);slab(37,XE,0,5,y);slab(22,27,-18,0,y);slab(37,42,-18,0,y);slab(27,37,-18,-13,y);slab(XW,-11,5,19,y);slab(75,XE,5,19,y);
   const BR=f===1?[brA,brB]:[];BR.forEach(b=>slab(b[0],b[1],5,19,y));
   railX(2,19,-11,75,y,BR);railX(2,5,-11,27,y,f===1?[brA]:[]);railX(2,5,37,75,y,f===1?[brB]:[]);railX(0,-11,5,19,y);railX(0,75,5,19,y);
@@ -142,11 +142,11 @@ function escX(x0,y0,z0,dir){for(let i=0;i<20;i++){const xa=x0+dir*i*.4,xb=xa+dir
 escX(0,0,9,1);escX(64,0,13,-1);
 
 // ---- fluorescent panels (some of them flicker), skylight trim
-fixtures.forEach((p,i)=>{if(i%4===1)DYN='mflk';face(1,-1,p[1]+.18,p[0]-.8,p[0]+.8,p[2]-.16,p[2]+.16,'white',{e:1.6,tint:[.86,.98,.92]});DYN='';});
-[[-2,9],[-2,15],[20,15],[44,9],[60,15],[70,9],[24.5,-12],[39.5,-4]].forEach(([x,z])=>[4.58,9.58].forEach(y=>face(1,-1,y,x-.8,x+.8,z-.16,z+.16,'white',{e:1.25,tint:[.8,.92,.86]})));
+DYN='';fixtures.forEach((p,i)=>{DYN=p[1]>9&&p[1]<10?'l2':i%4===1?'mflk':'';face(1,-1,p[1]+.18,p[0]-.8,p[0]+.8,p[2]-.16,p[2]+.16,'white',{e:1.6,tint:[.86,.98,.92]});DYN='';});
+[[-2,9],[-2,15],[20,15],[44,9],[60,15],[70,9],[24.5,-12],[39.5,-4]].forEach(([x,z])=>[4.58,9.58].forEach(y=>(DYN=y>9?'l2':'',face(1,-1,y,x-.8,x+.8,z-.16,z+.16,'white',{e:1.25,tint:[.8,.92,.86]}))));DYN='';
 // reflections in the floor: soft sheens under the lights
 const sheen=(x,y,z,r,c)=>face(1,1,y+.012,x-r,x+r,z-r,z+r,'sheen',{layer:'add',fit:true,e:1,tint:c,cell:99});
-fixtures.forEach(p=>{const fy=p[1]<5?0:p[1]<10?5:p[1]<15?10:0;if(p[1]<14)sheen(p[0],fy,p[2],1.6,[.22,.27,.24]);});
+fixtures.forEach(p=>{const fy=p[1]<5?0:p[1]<10?5:p[1]<15?10:0;DYN=fy===5?'l2':'';if(p[1]<14)sheen(p[0],fy,p[2],1.6,[.22,.27,.24]);});DYN='';
 [[-8,12],[14,12],[50,12],[70,12],[32,-8]].forEach(([x,z])=>sheen(x,0,z,3.2,[.1,.13,.15]));
 [[CX-4.5,CZ+9,[.5,.12,.08]],[CX+4.5,CZ+9.5,[.12,.4,.15]],[CX,CZ+12,[.45,.32,.12]],[CX-8,CZ+3,[.35,.2,.08]],[CX+8,CZ+3,[.12,.18,.4]],[CX,CZ-8,[.4,.12,.1]]].forEach(([x,z,c])=>sheen(x,0,z,2.4,c));
 
@@ -187,7 +187,7 @@ TIERS.forEach((t,k)=>{const n=[16,14,12,9,6][k];for(let i=0;i<n;i++){const a=(i+
 star(CX,13.35,CZ,.85,[1,.88,.4],1.6);star(CX,13.35,CZ+.04,.85,[1,.88,.4],1.6);
 // slow-blinking lights: four colour groups, spiralling up the tree
 const BULB=[[1,.25,.18],[1,.7,.25],[.3,1,.4],[.4,.55,1]];
-function bulb(x,y,z,g,s){DYN='wl'+g;const c=BULB[g];box(x-s,y-s,z-s,x+s,y+s,z+s,'white',{nc:1,e:1.7,tint:c});DYN='';}
+function bulb(x,y,z,g,s){const pd=DYN;DYN='wl'+g;const c=BULB[g];box(x-s,y-s,z-s,x+s,y+s,z+s,'white',{nc:1,e:1.7,tint:c});DYN=pd;}
 for(let i=0;i<150;i++){const y=1.3+i*.075,t=TIERS.find(t=>y>=t[0]&&y<=t[1]-.1);if(!t)continue;const a=i*.55,r=tierR(t,y)+.08;if(Math.sin(a)>.8&&y>3.6&&y<6.6)continue;bulb(CX+Math.cos(a)*r,y,CZ+Math.sin(a)*r,i%4,.09);}
 // tree colliders: a rough cylinder
 {const r=4.3,k=r*.92,m=r*.38,g=r*.66;cols.push([CX-k,.45,CZ-m,CX+k,12,CZ+m],[CX-m,.45,CZ-k,CX+m,12,CZ+k],[CX-g,.45,CZ-g,CX+g,12,CZ+g]);}
@@ -211,7 +211,7 @@ table(CX-9.5,-9);table(CX+9.5,-9);table(CX-9,15.5);
 const solidAt=(x,y,z)=>{x+=DX;y+=DY;return cols.some(q=>x>q[0]&&x<q[3]&&y>q[1]&&y<q[4]&&z>q[2]&&z<q[5]);};
 const sideOpen=(ax,c,m,y)=>{const t=d=>ax===2?solidAt(m,y-.2,c+d):solidAt(c+d,y-.2,m);return t(.6)&&!t(-.6)?-1:1;};
 // ---- garland and tinsel draped along the upper rails, light strings along the gallery edges
-RAILS.forEach(([ax,c,a0,a1,y,gaps])=>{let cur=a0;const segs=[];gaps.slice().sort((p,q)=>p[0]-q[0]).forEach(g=>{segs.push([cur,g[0]]);cur=g[1];});segs.push([cur,a1]);
+DYN='';RAILS.forEach(([ax,c,a0,a1,y,gaps])=>{DYN=y===5?'l2':'';let cur=a0;const segs=[];gaps.slice().sort((p,q)=>p[0]-q[0]).forEach(g=>{segs.push([cur,g[0]]);cur=g[1];});segs.push([cur,a1]);
   segs.forEach(([a,b])=>{if(b-a<1)return;const n=Math.max(1,Math.round((b-a)/2.6)),side=sideOpen(ax,c,(a+b)/2,y)*.12;
     for(let i=0;i<n;i++){const s0=a+(b-a)*i/n,s1=a+(b-a)*(i+1)/n,sm=(s0+s1)/2,P=s=>ax===2?[s,0,c+side]:[c+side,0,s];
       const p0=P(s0),p1=P(s1),pm=P(sm);p0[1]=p1[1]=y+1.02;pm[1]=y+.62;rod(p0,pm,.1,'xgarland');rod(pm,p1,.1,'xgarland');
@@ -219,6 +219,7 @@ RAILS.forEach(([ax,c,a0,a1,y,gaps])=>{let cur=a0;const segs=[];gaps.slice().sort
     // bulbs on the slab edge below the rail
     const m=Math.floor((b-a)/.7);for(let i=0;i<=m;i++){const s=a+(b-a)*i/m,p=ax===2?[s,y-.22,c+side*1.4]:[c+side*1.4,y-.22,s];bulb(p[0],p[1],p[2],i%4,.06);}});});
 
+DYN='';
 // ---- banners hung across the concourse
 [[-4,0],[18,1],[46,2],[66,0]].forEach(([x,r])=>{const z0=6,z1=18,y0=11.4,y1=12.8,uv=[0,r/3+.005,1,(r+1)/3-.005];
   face(0,1,x+.03,z0,z1,y0,y1,'xbanner',{fit:uv,cell:99,tint:[.82,.78,.74]});face(0,-1,x,z0,z1,y0,y1,'xbanner',{fit:uv,cell:99,tint:[.82,.78,.74]});
